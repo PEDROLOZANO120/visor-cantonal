@@ -1,9 +1,8 @@
-# Busca con que lectura y suavizado se reproducen las mascaras ya publicadas
-import requests,numpy as np,rasterio,time,sys,json
+import requests,numpy as np,rasterio,time,json
 from rasterio.vrt import WarpedVRT
 from rasterio.enums import Resampling as R
 from rasterio.transform import Affine
-from scipy.ndimage import uniform_filter,median_filter,gaussian_filter
+from scipy.ndimage import uniform_filter,binary_dilation
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 W,H=1744,1822; s=1/3600; T=Affine(s,0,-79.70+102*s,0,-s,-1.61-60*s); BB=[T.c,T.f-H*s,T.c+W*s,T.f]
@@ -13,45 +12,47 @@ def items(f):
     r=requests.post(API+'/stac/v1/search',json={'collections':['sentinel-1-rtc'],'bbox':BB,'datetime':f'{f}T00:00:00Z/{f}T23:59:59Z','limit':20},timeout=60); r.raise_for_status(); return r.json()['features']
 REF={18:['2024-08-02','2024-10-01','2024-10-25','2025-08-15','2025-09-02','2025-09-20','2025-10-08','2025-10-26'],40:['2024-08-16','2024-09-09','2025-08-05','2025-08-23','2025-09-10','2025-09-28','2025-10-16']}
 OBJ={18:['2026-03-13','2026-11-27','2026-12-27'],40:['2026-03-15','2026-08-25','2026-12-23']}
-MOD={'nn10':(None,R.nearest),'nn20':(0,R.nearest),'nn40':(1,R.nearest),'avg':(None,R.average),'bil20':(0,R.bilinear)}
+SH=[(0,0),(.5,0),(-.5,0),(0,.5),(0,-.5),(.25,.25),(-.25,-.25),(.25,-.25),(-.25,.25)]
 def lee(f,o):
     it=sorted([i for i in items(f) if i['properties']['sat:relative_orbit']==o],key=lambda i:i['properties']['datetime']); out={}
-    for m,(ov,rs) in MOD.items():
-        a=np.full((H,W),np.nan,'float32')
-        for i in it:
-            u='/vsicurl/'+i['assets']['vv']['href']+'?'+tok; kw={} if ov is None else {'overview_level':ov}
-            with rasterio.open(u,**kw) as d, WarpedVRT(d,crs='EPSG:4326',transform=T,width=W,height=H,resampling=rs,nodata=np.nan,src_nodata=d.nodata) as v: b=v.read(1)
-            b[~(b>0)]=np.nan; a=np.where(np.isnan(a),b,a)
-        out[m]=a
-    return f,o,[(i['id'],i['properties']['datetime'],i['properties'].get('sat:orbit_state')) for i in it],out
+    P=[]
+    for i in it:
+        u='/vsicurl/'+i['assets']['vv']['href']+'?'+tok
+        with rasterio.open(u,overview_level=0) as d:
+            for q in SH:
+                with WarpedVRT(d,crs='EPSG:4326',transform=T*Affine.translation(*q),width=W,height=H,resampling=R.nearest,nodata=np.nan,src_nodata=d.nodata) as v: b=v.read(1)
+                b[~(b>0)]=np.nan; a=out.get(q); out[q]=b if a is None else np.where(np.isnan(a),b,a)
+    return f,o,out
 t0=time.time(); D={}
-with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_MAX_RETRY=5,GDAL_HTTP_RETRY_DELAY=2,CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif,.tiff',GDAL_HTTP_MERGE_CONSECUTIVE_RANGES='YES',VSI_CACHE=True):
-    u=items('2026-12-27')[0]; print(json.dumps({k:v for k,v in u['properties'].items()})[:1500]); print(list(u['assets']))
-    with rasterio.open('/vsicurl/'+u['assets']['vv']['href']+'?'+tok) as d: print(d.profile,d.overviews(1),d.tags(1))
+with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_MAX_RETRY=5,GDAL_HTTP_RETRY_DELAY=2,GDAL_HTTP_MERGE_CONSECUTIVE_RANGES='YES',VSI_CACHE=True,VSI_CACHE_SIZE=200000000):
     with ThreadPoolExecutor(4) as ex:
-        for f,o,ids,a in ex.map(lambda q:lee(*q),[(f,o) for o in REF for f in REF[o]+OBJ[o]]): D[f]=a; print(f,o,ids,'cobertura',{m:round(float(np.isfinite(v[ins]).mean()),4) for m,v in a.items()},round(time.time()-t0),'s',flush=True)
-db=lambda a:10*np.log10(a)
-def fil(a,k):
-    n=np.where(np.isfinite(a),a,np.nanmedian(a))
-    return {'0':lambda:db(n),'m3l':lambda:db(uniform_filter(n,3)),'m3d':lambda:uniform_filter(db(n),3),'med3':lambda:median_filter(db(n),3),'m5l':lambda:db(uniform_filter(n,5)),'m5d':lambda:uniform_filter(db(n),5),'med5':lambda:median_filter(db(n),5),'g1':lambda:db(gaussian_filter(n,1))}[k]()
-V={}
+        for f,o,a in ex.map(lambda q:lee(*q),[(f,o) for o in REF for f in REF[o]+OBJ[o]]): D[f]=a
+print('leido',round(time.time()-t0),'s',flush=True)
+db=lambda a:10*np.log10(a); lim=lambda a:np.where(np.isfinite(a),a,np.nanmedian(a)); m3=lambda a:uniform_filter(a,3)
+V={f:np.array(Image.open(f'babahoyo/datos/agua/{f}.png').convert('RGBA'))[...,3]>0 for o in OBJ for f in OBJ[o]}
+f1=lambda a,b:2*(a&b).sum()/(a.sum()+b.sum())
+for q in SH:
+    l=[]
+    for o in OBJ:
+        rr=db(np.mean([m3(lim(D[f][q])) for f in REF[o]],0))
+        for f in OBJ[o]: S=db(m3(lim(D[f][q]))); k=(S<-12.5)&(S-rr<=-3)&ok; l.append((f[5:],round(f1(k,V[f]),4),round(k.sum()*px,1)))
+    print('desfase',q,round(np.mean([x[1] for x in l]),4),l,flush=True)
+q=(0,0); G={}
 for o in OBJ:
-    for f in OBJ[o]: V[f]=np.array(Image.open(f'babahoyo/datos/agua/{f}.png').convert('RGBA'))[...,3]>0
-def f1(a,b): return 2*(a&b).sum()/(a.sum()+b.sum())
-res=[]
-for m in MOD:
-    for k in ('0','m3l','m3d','med3','m5l','m5d','med5','g1'):
-        for o in OBJ:
-            S={f:fil(D[f][m],k) for f in REF[o]+OBJ[o]}; st=np.stack([S[f] for f in REF[o]])
-            rf={'mediana':np.median(st,0),'media_dB':st.mean(0),'media_lin':db((10**(st/10)).mean(0))}
-            for rn,rr in rf.items():
-                for f in OBJ[o]:
-                    q=(S[f]<-12.5)&(S[f]-rr<=-3)&ok; res.append((m,k,rn,f,f1(q,V[f]),q.sum()*px,V[f].sum()*px))
-        print(m,k,round(time.time()-t0),flush=True)
-import collections
-g=collections.defaultdict(list)
-for r in res: g[r[:3]].append(r)
-for c,v in sorted(g.items(),key=lambda t:-np.mean([x[4] for x in t[1]]))[:25]: print(c,'F1 medio',round(np.mean([x[4] for x in v]),4),[(x[3][5:],round(x[4],3),round(x[5],1),round(x[6],1)) for x in v])
-q=lambda a:np.clip(np.round(db(a)*100),-32000,32000).astype('int16')
-np.savez_compressed('prueba/crudos.npz',**{f'{m}_{f}':q(np.where(np.isfinite(D[f][m]),D[f][m],1e-3)) for f in ('2026-11-27','2026-12-23') for m in ('nn10','nn20','avg')},**{f'ref{o}_{m}':q(10**(np.median(np.stack([db(np.where(np.isfinite(D[f][m]),D[f][m],1e-3)) for f in REF[o]]),0)/10)) for o in REF for m in ('nn10','nn20','avg')})
-print('fin',round(time.time()-t0))
+    st=np.stack([lim(D[f][q]) for f in REF[o]]); sm=np.stack([m3(a) for a in st]); d_=db(sm)
+    rf={'media_lin':db(sm.mean(0)),'mediana':np.median(d_,0),'media_dB':d_.mean(0),'p60':np.percentile(d_,60,0),'p70':np.percentile(d_,70,0),'max':d_.max(0),'media_dB_crudo_m3':uniform_filter(db(st).mean(0),3),'mediana_cruda':db(np.median(st,0)),'mediana_cruda_m3':db(m3(np.median(st,0))),'2025':db(sm[-5:].mean(0)),'2025med':np.median(d_[-5:],0),'primeras5':db(sm[:5].mean(0)),'sin_ultima':db(sm[:-1].mean(0)),'sin_2':db(sm[:-2].mean(0))}
+    for n,rr in rf.items():
+        for f in OBJ[o]:
+            a=lim(D[f][q]); 
+            for qn,qf in {'exacto':lambda z:z,'q_-25_0':lambda z:np.round((np.clip(z,-25,0)+25)/25*255)/255*25-25,'q_-30_0':lambda z:np.round((np.clip(z,-30,0)+30)/30*255)/255*30-30}.items():
+                S=db(m3(10**(qf(db(a))/10))) if qn!='exacto' else db(m3(a)); k=(S<-12.5)&(S-rr<=-3)&ok; G.setdefault((n,qn),[]).append((f[5:],round(f1(k,V[f]),4),round(k.sum()*px,1)))
+for c,v in sorted(G.items(),key=lambda t:-np.mean([x[1] for x in t[1]]))[:16]: print(c,round(np.mean([x[1] for x in v]),4),v)
+out={}
+for o in OBJ:
+    rr=db(np.mean([m3(lim(D[f][q])) for f in REF[o]],0))
+    for f in OBJ[o]:
+        S=db(m3(lim(D[f][q]))); d_=S-rr; k=(S<-12.5)&(d_<=-3)&ok; out[f]=np.packbits(k,axis=1)
+        for n,e in (('de mas',k&~V[f]),('de menos',V[f]&~k)):
+            hs=np.histogram(S[e],[-40,-16,-14,-13.2,-12.8,-12.6,-12.5,-12.4,-12.2,-11.8,-11,10])[0]; hd=np.histogram(d_[e],[-40,-8,-5,-4,-3.4,-3.2,-3,-2.8,-2.6,-2,-1,20])[0]; print(f,n,e.sum(),'S',hs.tolist(),'dif',hd.tolist(),'junto a perm',int((e&binary_dilation(perm,iterations=2)).sum()))
+    out['S_'+OBJ[o][-1]]=np.clip(np.round(db(m3(lim(D[OBJ[o][-1]][q])))*100),-32000,32000).astype('int16')[600:900,300:700]; out['R_%d'%o]=np.round(rr*100).astype('int16')[600:900,300:700]
+np.savez_compressed('prueba/masc.npz',**out); print('fin',round(time.time()-t0))
