@@ -46,7 +46,7 @@ SECAS = ['2024-08-02', '2024-08-16', '2024-09-09', '2024-10-01', '2024-10-25', '
 AZUL = (11, 90, 157, 205)
 
 web = requests.Session()
-web.mount('https://', HTTPAdapter(max_retries=Retry(total=6, backoff_factor=3, status_forcelist=[429, 500, 502, 503, 504], allowed_methods=None)))
+web.mount('https://', HTTPAdapter(max_retries=Retry(total=6, connect=3, read=2, backoff_factor=3, status_forcelist=[429, 500, 502, 503, 504], allowed_methods=None)))
 
 
 def lee(ruta, defecto=None):
@@ -81,16 +81,16 @@ def recorta(escenas):
     llave = web.get(API + '/sas/v1/token/sentinel-1-rtc', timeout=60)
     llave.raise_for_status()
     llave, unida = llave.json()['token'], np.full((H, W), np.nan, 'float32')
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_MAX_RETRY=8, GDAL_HTTP_RETRY_DELAY=3, GDAL_HTTP_TIMEOUT=120, VSI_CACHE=True):
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_MAX_RETRY=3, GDAL_HTTP_RETRY_DELAY=3, GDAL_HTTP_TIMEOUT=60, GDAL_HTTP_CONNECTTIMEOUT=20, VSI_CACHE=True):
         for e in escenas:
-            for intento in range(4):
+            for intento in range(3):
                 try:
                     with rasterio.open(f"/vsicurl/{e['assets']['vv']['href']}?{llave}", overview_level=0) as d, \
                          WarpedVRT(d, crs='EPSG:4326', transform=T, width=W, height=H, resampling=Resampling.nearest, src_nodata=d.nodata, nodata=np.nan) as v:
                         a = v.read(1)
                     break
                 except rasterio.errors.RasterioError:
-                    if intento == 3:
+                    if intento == 2:
                         raise
                     time.sleep(20 * (intento + 1))
             a[~(a > 0)] = np.nan
@@ -144,7 +144,7 @@ class Malla:
             motivo = f"la imagen llegó corrida unos {round(q['corrida'] * 31, -1):.0f} m"
         elif abs(q['brillo']) > 2.5:
             motivo = 'la señal está fuera de lo normal'
-        elif q['ciudad'] > 6:
+        elif q['ciudad'] > 12:  # el máximo visto en una crecida real es 3 %
             motivo = 'marca agua en demasiada ciudad'
         return q, motivo
 
@@ -187,19 +187,28 @@ def referencia():
 
 
 def radar(hoy):
-    """Procesa las pasadas que falten. Devuelve la lista de lo que hizo."""
+    """Procesa las pasadas que falten. Devuelve el estado, lo que hizo y lo que no pudo descargar."""
     M, A, est = Malla(), lee(DATOS / 'agua.json'), lee(DATOS / 'estado.json', {})
     P, fuera = A['pasadas'], est.get('descartadas', [])
-    ya, malas, hecho = {p['f'] for p in P}, {(d['f'], d['o']) for d in fuera}, []
-    desde = dt.date.fromisoformat(P[-1]['f']) - dt.timedelta(days=15)
+    ya, malas, hecho, fallas = {p['f'] for p in P}, {(d['f'], d['o']) for d in fuera}, [], []
+    desde, limite = dt.date.fromisoformat(P[-1]['f']) - dt.timedelta(days=15), time.monotonic() + 15 * 60
     for (f, o), escenas in busca(desde, hoy).items():
         if f in ya or (f, o) in malas:
             continue
-        a = recorta(escenas)
+        if time.monotonic() > limite:
+            fallas.append(f'{f}: queda para la próxima corrida')
+            continue
+        edad = (hoy - dt.date.fromisoformat(f)).days
+        try:
+            a = recorta(escenas)
+        except Exception as e:  # una imagen con problemas no detiene a las demás; se reintenta en la próxima corrida
+            traceback.print_exc()
+            if edad < 6:
+                fallas.append(f'{f}: {type(e).__name__}: {e}'.split('?')[0][:200])
+            continue
         s = decimas(a)
         m = M.agua(s)
         q, motivo = M.revisa(a, s, m)
-        edad = (hoy - dt.date.fromisoformat(f)).days
         print(f, 'órbita', o, q, motivo or 'bien', flush=True)
         if motivo == 'incompleta' and edad < 6:
             continue  # la otra mitad de la pasada puede llegar en estos días
@@ -209,7 +218,8 @@ def radar(hoy):
             continue
         guarda_mapa(m, f)
         P.append(dict(f=f, o=o, **M.cifras(m)[0]))
-        est['ultima'] = dict(f=f, o=o, sat=escenas[0]['properties'].get('platform', ''), hora=escenas[0]['properties']['datetime'][11:16])
+        if f > est.get('ultima', {}).get('f', ''):  # una pasada atrasada no reemplaza a la más reciente
+            est['ultima'] = dict(f=f, o=o, sat=escenas[0]['properties'].get('platform', ''), hora=escenas[0]['properties']['datetime'][11:16])
         ya.add(f)
         hecho.append(f"{f}: {P[-1]['km']} km2")
     P.sort(key=lambda p: p['f'])
@@ -224,7 +234,7 @@ def radar(hoy):
         sig.append(d)
     est.update(proxima=min(sig).isoformat(), pasadas=len(P) + len(A['previas']))
     est.setdefault('ultima', dict(f=P[-1]['f'], o=P[-1]['o']))
-    return est, hecho
+    return est, hecho, fallas
 
 
 def completa(M, A):
@@ -286,11 +296,14 @@ def main():
     ahora = dt.datetime.now(dt.timezone.utc)
     est, hecho, falla = lee(DATOS / 'estado.json', {}), [], None
     try:
-        est, hecho = radar(ahora.date())
-        est['bien'] = ahora.strftime('%Y-%m-%dT%H:%MZ')
+        est, hecho, fallas = radar(ahora.date())
+        if fallas:
+            falla = '; '.join(fallas)
+        else:
+            est['bien'] = ahora.strftime('%Y-%m-%dT%H:%MZ')
     except Exception as e:  # la página sigue con lo último que tenía; se vuelve a intentar en la próxima corrida
         traceback.print_exc()
-        falla = f'{type(e).__name__}: {e}'[:300]
+        falla = f'{type(e).__name__}: {e}'.split('?')[0][:300]
     est['revisado'] = ahora.strftime('%Y-%m-%dT%H:%MZ')
     try:
         print('GEOGLOWS, pronóstico del', pronostico())

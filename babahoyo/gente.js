@@ -2,7 +2,7 @@
 B.alVer(B.$('gente'), async () => {
   const {$, el, json, n0, n1, pct, fecha, sin} = B, ficha = $('ficha');
   try {
-    const [U, C, lim, Q, EV, S] = await Promise.all(['unidades.json', 'censo.json', 'limites.json', 'lugares.json', 'eventos.json', 'sectores.json'].map(json));
+    const [U, C, lim, Q, EV, S, ULT] = await Promise.all(['unidades.json', 'censo.json', 'limites.json', 'lugares.json', 'eventos.json', 'sectores.json', 'ultima.json'].map(json));
     const m = B.mapa('mapa-gente'), c = await B.base(m); const rot = await B.rotulosBase(m, true);
     // El número de cada sector aparece cuando su polígono ya tiene sitio en pantalla.
     const etiS = S.map(o => ({p: [o.c[1], o.c[0]], t: '', c: 'sec', z: Math.max(10.7, Math.log2(15 * 156460 / o.q))}));
@@ -63,7 +63,7 @@ B.alVer(B.$('gente'), async () => {
     });
     const casas = new Casas().addTo(m);
     // Marca las que quedan a menos de 60 m del agua elegida.
-    function marcaCasas() { const D = casas.d; if (!D) return; for (let i = 0; i < D.u.length; i++) D.m[i] = est ? est.cerca(D.lon[i], D.lat[i]) : D.f[i] & bit ? 1 : 0; casas.pinta(); }
+    function marcaCasas() { const D = casas.d; if (!D) return; for (let i = 0; i < D.u.length; i++) D.m[i] = zona ? zona(D.lon[i], D.lat[i]) : 0; casas.pinta(); }
 
     function pinta() {
       haceCortes(); capas.forEach((l, i) => l.setStyle({fillColor: color(i)})); fondoS.forEach((l, k) => l.setStyle({fillColor: colorS(k)})); etiS.forEach((r, k) => { r.t = corto(k); }); rot.pinta();
@@ -74,7 +74,7 @@ B.alVer(B.$('gente'), async () => {
         el('div', {class: 'escalas'}, p ? barra('', cortes, RAMPA, n1) : [barra(conS && 'Manzanas y recintos', cortes, RAMPA, n0), conS && barra('Sectores, por km²', cortesS, ARENA, x => x < 10 ? n1(x) : n0(x))]),
         el('span', {}, el('i', {css: `background:${CERO};outline:1px solid #b9b7a6`}), '0'), el('span', {}, el('i', {css: 'background:' + NADA}), 'sin dato'),
         conS && el('span', {}, el('b', {class: 'num'}, p ? '64 %' : '351'), p ? 'valor del sector' : 'total del sector'),
-        $('g-cas').checked && el('span', {}, el('i', {class: 'pto', css: 'background:#3b352c;width:7px;height:7px'}), 'edificación del campo'), ($('g-cas').checked && (bit || est)) && el('span', {}, el('i', {class: 'pto', css: 'background:#c4123f;width:8px;height:8px'}), est ? 'en zona de agua muy probable' : 'a menos de 60 m del agua'),
+        $('g-cas').checked && el('span', {}, el('i', {class: 'pto', css: 'background:#3b352c;width:7px;height:7px'}), 'edificación del campo'), ($('g-cas').checked && zona) && el('span', {}, el('i', {class: 'pto', css: 'background:#c4123f;width:8px;height:8px'}), est ? 'en zona de agua muy probable' : 'a menos de 60 m del agua'),
         est && el('span', {}, el('i', {css: 'background:#0b5a9d'}), 'agua muy probable'), est && el('span', {}, el('i', {css: 'background:#6fb1ea'}), 'agua posible'), extraL, extra,
         el('span', {class: 'ley-rep'}, el('span', {class: 'marca-rep'}), 'reporte A'), el('span', {class: 'ley-rep'}, el('span', {class: 'marca-rep B'}), 'B'), el('span', {class: 'ley-rep'}, el('span', {class: 'marca-rep C'}), 'C')].filter(Boolean));
     }
@@ -87,18 +87,20 @@ B.alVer(B.$('gente'), async () => {
     const radios = () => { capas.forEach((l, i) => U.t[i] && l.setRadius(radio(i))); m.getContainer().classList.toggle('lejos', m.getZoom() < 12); }; m.on('zoomend', radios); radios();
 
     // --- agua y edificios
-    const agua = L.imageOverlay('datos/agua/2026-11-27.png', c.malla, {pane: 'agua', className: 'pix', attribution: 'Agua: Sentinel-1'}).addTo(m);
-    const BIT = {'2026-03-13': 1, '2026-11-27': 2, '2026-12-27': 4}, re = L.canvas({pane: 'edi'}), celdas = {}, hay = new Set(c.marco.celdas), ge = L.layerGroup().addTo(m); let bit = 2, est = null;
-    const estE = k => k & bit ? {color: '#7d0b28', fillColor: '#c4123f', fillOpacity: .85} : {color: '#4d463e', fillColor: '#4d463e', fillOpacity: .12};
+    // Primera opción: la última imagen del satélite, que cambia sola.
+    $('g-agua').prepend(el('option', {value: ULT.f, selected: true}, `Última imagen, ${fecha(ULT.f, false)}`));
+    const agua = L.imageOverlay(await B.agua(ULT.f), c.malla, {pane: 'agua', className: 'pix', attribution: 'Agua: Sentinel-1'}).addTo(m);
+    const re = L.canvas({pane: 'edi'}), celdas = {}, hay = new Set(c.marco.celdas), ge = L.layerGroup().addTo(m), cercaDe = async u => B.cercania(await B.canal(u, 3), c.malla, z => z > 0); let est = null, zona = null; // zona(lon, lat): 1 si hay agua a menos de 60 m
+    const estE = q => zona?.(q[0], q[1]) ? {color: '#7d0b28', fillColor: '#c4123f', fillOpacity: .85} : {color: '#4d463e', fillColor: '#4d463e', fillOpacity: .12};
     async function edificios() {
       const si = $('g-edi').checked && m.getZoom() >= 15.5; extra.replaceChildren();
       if (!si) { ge.clearLayers(); for (const k in celdas) delete celdas[k]; return; }
-      extra.append(el('i', {css: 'background:#4d463e1f;outline:1px solid #4d463e'}), 'edificio'); if (bit) extra.append(el('i', {css: 'background:#c4123f;outline:1px solid #7d0b28;margin-left:8px'}), 'con agua a menos de 60 m');
+      extra.append(el('i', {css: 'background:#4d463e1f;outline:1px solid #4d463e'}), 'edificio'); if (zona) extra.append(el('i', {css: 'background:#c4123f;outline:1px solid #7d0b28;margin-left:8px'}), 'con agua a menos de 60 m');
       const b = m.getBounds(), Z = .02;
       for (let x = Math.floor((b.getWest() + 80) / Z); x <= Math.floor((b.getEast() + 80) / Z); x++) for (let y = Math.floor((b.getSouth() + 3) / Z); y <= Math.floor((b.getNorth() + 3) / Z); y++) {
         const k = `${x}_${y}`; if (celdas[k] || !hay.has(k)) continue; celdas[k] = true;
         json(`edificios/${k}.json`).then(d => { if (!celdas[k]) return; const o = {pane: 'edi', renderer: re, weight: .7, interactive: false};
-          const g = L.layerGroup(d.e.map(([f, a]) => Object.assign(L.polygon(B.linea(a), {...o, ...estE(f)}), {f}))); celdas[k] = g; ge.addLayer(g); }).catch(() => { delete celdas[k]; });
+          const g = L.layerGroup(d.e.map(([, a]) => { const l = B.linea(a), f = [l.reduce((s, q) => s + q[1], 0) / l.length, l.reduce((s, q) => s + q[0], 0) / l.length]; return Object.assign(L.polygon(l, {...o, ...estE(f)}), {f}); })); celdas[k] = g; ge.addLayer(g); }).catch(() => { delete celdas[k]; });
       }
     }
     let conCalles = false; m.on('zoomend', async () => {
@@ -115,12 +117,13 @@ B.alVer(B.$('gente'), async () => {
       rot.agrega(l);
     });
     m.on('moveend', edificios); $('g-edi').addEventListener('change', edificios);
-    let vista = '2026-11-27';
+    let vista = ULT.f;
     $('g-agua').addEventListener('change', async e => {
       const v = e.target.value, q = v === 'est' ? await B.estimado() : null; if (e.target.value !== v) return;
       if (v === 'est' && !q) { e.target.value = vista; B.aviso('No hay un pronóstico vigente en este momento. Prueba más tarde.'); return; }
       const u = q ? q.url : v === 'anos' ? 'capas/anios.png' : v && await B.agua(v); if (e.target.value !== v) return;
-      vista = v; est = q; bit = BIT[v] || 0; if (q) e.target.selectedOptions[0].textContent = `Estimado, ${fecha(q.dia.d, false)}`;
+      const cerca = q ? q.cerca : v && v !== 'anos' ? await cercaDe(u) : null; if (e.target.value !== v) return;
+      vista = v; est = q; zona = cerca; if (q) e.target.selectedOptions[0].textContent = `Estimado, ${fecha(q.dia.d, false)}`;
       if (u) agua.setUrl(u).addTo(m); else agua.remove();
       Object.values(celdas).forEach(g => g.eachLayer?.(l => l.setStyle(estE(l.f)))); edificios(); marcaCasas(); pinta();
     });
@@ -128,8 +131,8 @@ B.alVer(B.$('gente'), async () => {
     // --- lugares con nombre
     const gl = L.layerGroup().addTo(m);
     const dist = d => d >= 999 ? 'a 1 km o más' : d === 0 ? 'con agua en el sitio' : `a unos ${Math.round(d / 10) * 10} m`;
-    const infoLugar = q => el('div', {}, el('h4', {}, q[1]), el('p', {}, `${Q.cat[q[0]]}, ${PN[q[4]] ?? 'Babahoyo'}`), el('p', {}, `Agua más cercana: 27 nov, ${dist(q[6])}; 13 mar, ${dist(q[5])}.`), el('p', {}, `Años con agua a menos de 60 m: ${q[9]} de 12.`));
-    $('g-lug').addEventListener('change', e => { gl.clearLayers(); extraL.replaceChildren(...(e.target.value ? [el('span', {}, el('i', {class: 'pto', css: 'background:#0b5a9d'}), 'a menos de 60 m del agua, 27 nov'), el('span', {}, el('i', {class: 'pto', css: 'background:#7a3e8e'}), 'más lejos')] : [])); for (const q of Q.d) if (q[0] === e.target.value) gl.addLayer(L.circleMarker([q[3], q[2]], {pane: 'uni', renderer: uni, radius: 6, color: '#fff', weight: 1.5, fillColor: q[6] <= 62 ? '#0b5a9d' : '#7a3e8e', fillOpacity: 1, bubblingMouseEvents: false}).bindPopup(() => infoLugar(q))); });
+    const infoLugar = q => el('div', {}, el('h4', {}, q[1]), el('p', {}, `${Q.cat[q[0]]}, ${PN[q[4]] ?? 'Babahoyo'}`), el('p', {}, `Agua más cercana: ${fecha(ULT.f, false)}, ${dist(ULT.l[Q.d.indexOf(q)] ?? 999)}; 27 nov 2026, ${dist(q[6])}; 13 mar 2026, ${dist(q[5])}.`), el('p', {}, `Años con agua a menos de 60 m: ${q[9]} de 12.`));
+    $('g-lug').addEventListener('change', e => { gl.clearLayers(); extraL.replaceChildren(...(e.target.value ? [el('span', {}, el('i', {class: 'pto', css: 'background:#0b5a9d'}), `a menos de 60 m del agua, ${fecha(ULT.f, false)}`), el('span', {}, el('i', {class: 'pto', css: 'background:#7a3e8e'}), 'más lejos')] : [])); Q.d.forEach((q, i) => { if (q[0] === e.target.value) gl.addLayer(L.circleMarker([q[3], q[2]], {pane: 'uni', renderer: uni, radius: 6, color: '#fff', weight: 1.5, fillColor: ULT.l[i] <= 62 ? '#0b5a9d' : '#7a3e8e', fillOpacity: 1, bubblingMouseEvents: false}).bindPopup(() => infoLugar(q))); }); });
 
     // --- lugares reportados: un punto por lugar, con todos sus reportes
     const CAL = {A: 'Ubicación A: recinto oficial del INEC', B: 'Ubicación B: calle o referencia', C: 'Ubicación C: nombre parecido o repetido, puede ser otro sitio'};
@@ -159,9 +162,9 @@ B.alVer(B.$('gente'), async () => {
       const tot = {p: suma(l, 'pob_total'), v: suma(l, 'viv_total'), h: suma(l, 'hog_total')}, o = [];
       if (tot.p == null) return [el('p', {}, 'Este lugar está en el mapa oficial de 2026, pero el censo de 2022 no tiene datos para él.')];
       o.push(el('dl', {class: 'tri'}, [['Personas', tot.p], ['Viviendas', tot.v], ['Hogares', tot.h]].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', {}, n0(v))))));
-      const nb = l.reduce((a, i) => a + (U.nb[i] || 0), 0), cer = k => l.reduce((a, i) => a + (U[k][i] || 0), 0);
+      const nb = l.reduce((a, i) => a + (U.nb[i] || 0), 0), cer = q => l.reduce((a, i) => a + (q[i] || 0), 0);
       if (nb) o.push(el('div', {}, el('h4', {}, 'Edificaciones a menos de 60 m del agua'), el('div', {class: 'filas'},
-        [['27 nov 2026', 'bn'], ['13 mar 2026', 'bm'], ['27 dic 2026', 'bd']].map(([t, k]) => fila(t, `${n0(cer(k))} de ${n0(nb)}`, 100 * cer(k) / nb, 'ag')),
+        [[`Última imagen, ${fecha(ULT.f, false)}`, ULT.b], ['27 nov 2026', U.bn], ['13 mar 2026', U.bm]].map(([t, q]) => fila(t, `${n0(cer(q))} de ${n0(nb)}`, 100 * cer(q) / nb, 'ag')),
         !sector && l.length === 1 && fila('Años con agua cerca', `${n0(U.an[l[0]] || 0)} de 12`), !sector && l.length === 1 && U.z[l[0]] != null && fila('Altura aproximada', `${n1(U.z[l[0]])} m`)),
         l.some(i => !U.t[i]) && el('p', {class: 'nota', css: 'margin-top:8px'}, 'El radar casi no ve el agua entre las casas. En la ciudad, un cero no significa que no se inundó.')));
       if (l.length === 1 && !sector) {
@@ -212,7 +215,7 @@ B.alVer(B.$('gente'), async () => {
         el('div', {class: 'acciones'}, el('button', {type: 'button', class: 'boton', on: {click: descarga}}, 'Descargar CSV'), el('button', {type: 'button', class: 'boton', on: {click: () => { elegidas.clear(); resumen(); }}}, 'Vaciar')),
         ...cuerpo(l), el('ul', {class: 'chips', 'aria-label': 'Quitar un lugar'}, l.map(i => el('li', {}, el('button', {type: 'button', title: 'Quitar', on: {click: () => { elegidas.delete(i); resumen(); }}}, nombre(i))))));
     }
-    const descarga = () => B.baja('babahoyo_seleccion.csv', [['codigo_inec', 'tipo', 'nombre', 'parroquia', 'edificaciones', 'edif_cerca_agua_13mar', 'edif_cerca_agua_27nov', 'edif_cerca_agua_27dic', ...C.meta.map(x => x.k)], ...[...elegidas].map(i => [U.u[i], U.t[i] ? 'recinto' : 'manzana', nombre(i), PN[U.p[i]], U.nb[i], U.bm[i], U.bn[i], U.bd[i], ...C.meta.map(x => V[x.k][i])])]);
+    const descarga = () => B.baja('babahoyo_seleccion.csv', [['codigo_inec', 'tipo', 'nombre', 'parroquia', 'edificaciones', 'edif_cerca_agua_2026-03-13', 'edif_cerca_agua_2026-11-27', 'edif_cerca_agua_' + ULT.f, ...C.meta.map(x => x.k)], ...[...elegidas].map(i => [U.u[i], U.t[i] ? 'recinto' : 'manzana', nombre(i), PN[U.p[i]], U.nb[i], U.bm[i], U.bn[i], ULT.b[i], ...C.meta.map(x => V[x.k][i])])]);
     function toca(i) { if (multi) { elegidas.has(i) ? elegidas.delete(i) : elegidas.add(i); resumen(); } else muestra(i); }
     $('varias').addEventListener('click', e => { multi = !multi; e.target.setAttribute('aria-pressed', multi); if (multi) { if (sel != null) elegidas.add(sel); if (selS != null) S[selS].r.forEach(i => elegidas.add(i)); resumen(); } else { elegidas.clear(); selS != null ? muestraS(selS) : sel == null ? inicio() : muestra(sel); } });
     function inicio() {
@@ -260,5 +263,6 @@ B.alVer(B.$('gente'), async () => {
       for (let i = 0; i < n; i++) { x += d.x[i]; y += d.y[i]; u += d.u[i]; const p = L.CRS.EPSG3857.latLngToPoint(L.latLng(D.lat[i] = y / 1e6, D.lon[i] = x / 1e6), 0); D.x[i] = p.x; D.y[i] = p.y; D.u[i] = u; }
       casas.d = D; marcaCasas();
     }).catch(console.warn);
+    B.agua(ULT.f).then(cercaDe).then(z => { if (vista === ULT.f && !est) { zona = z; marcaCasas(); edificios(); pinta(); } }).catch(console.warn);
   } catch (e) { B.falla(ficha, e); }
 });
