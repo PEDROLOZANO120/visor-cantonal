@@ -1,0 +1,78 @@
+{
+  "crs_gpkg": "EPSG:32717",
+  "crs_web": "EPSG:4326",
+  "layers": {
+    "limite_canton": {
+      "gpkg": 1,
+      "web": 1,
+      "source": "07_productos_presentacion\\datos\\quevedo_evidencias_presentacion.gpkg",
+      "source_layer": "limite_canton"
+    },
+    "parroquias_urbanas": {
+      "gpkg": 9,
+      "web": 9,
+      "source": "07_productos_presentacion\\datos\\quevedo_evidencias_presentacion.gpkg",
+      "source_layer": "parroquias"
+    },
+    "cauces": {
+      "gpkg": 4,
+      "web": 4,
+      "source": "07_productos_presentacion\\datos\\quevedo_evidencias_presentacion.gpkg",
+      "source_layer": "cauces"
+    },
+    "inu_huellas_graficas": {
+      "gpkg": 16,
+      "web": 16,
+      "source": "06_viabilidad_amenazas\\vector\\06_capas_por_fenomeno.gpkg",
+      "source_layer": "inu_observado_huellas"
+    },
+    "inu_trazos_graficos": {
+      "gpkg": 3,
+      "web": 3,
+      "source": "06_viabilidad_amenazas\\vector\\06_capas_por_fenomeno.gpkg",
+      "source_layer": "inu_observado_trazos"
+    },
+    "inu_sitio_rotulado": {
+      "gpkg": 1,
+      "web": 1,
+      "source": "07_productos_presentacion\\datos\\quevedo_evidencias_presentacion.gpkg",
+      "source_layer": "inu_sitio_rotulado"
+    },
+    "des_susceptibilidad": {
+      "gpkg": 25,
+      "web": 25,
+      "source": "06_viabilidad_amenazas\\vector\\06_capas_por_fenomeno.gpkg",
+      "source_layer": "des_susceptibilidad_oficial"
+    },
+    "des_sin_informacion": {
+      "gpkg": 2,
+      "web": 1,
+      "source": "06_viabilidad_amenazas\\vector\\06_capas_por_fenomeno.gpkg",
+      "source_layer": "des_mascara_sin_informacion"
+    },
+    "des_huellas_graficas": {
+      "gpkg": 21,
+      "web": 21,
+      "source": "06_viabilidad_amenazas\\vector\\06_capas_por_fenomeno.gpkg",
+      "source_layer": "des_observado_huellas"
+    },
+    "des_puntos_graficos": {
+      "gpkg": 5,
+      "web": 5,
+      "source": "06_viabilidad_amenazas\\vector\\06_capas_por_fenomeno.gpkg",
+      "source_layer": "des_observado_puntos"
+    },
+    "soc_exposicion_cantonal": {
+      "gpkg": 1,
+      "web": 1,
+      "source": "06_viabilidad_amenazas\\vector\\06_capas_por_fenomeno.gpkg",
+      "source_layer": "soc_exposicion_oficial"
+    },
+    "eventos_sin_geometria": {
+      "gpkg": 30,
+      "web": 0,
+      "source": "06_viabilidad_amenazas\\vector\\06_capas_por_fenomeno.gpkg",
+      "source_layer": "eventos_sin_geometria"
+    }
+  }
+}

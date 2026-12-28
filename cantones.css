@@ -1,0 +1,8 @@
+/* Selector de cantón: el mismo en Quevedo y en Babahoyo. */
+.cantones{position:sticky;top:0;z-index:1100;background:#0d2f28;padding:8px clamp(20px,3vw,52px) 0}
+.cantones .fichas{display:flex;gap:4px}
+.cantones a{padding:9px 22px 10px;border-radius:9px 9px 0 0;background:#1d5043;color:#d5e6e0;text-decoration:none;font:600 17px/1.2 Fraunces,Georgia,serif}
+.cantones a:hover{background:#266353}
+.cantones a[aria-current]{background:#f5f7f3;color:#102b37}
+.cantones a:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+@media(max-width:700px){.cantones{padding-top:6px}.cantones a{flex:1;text-align:center}}

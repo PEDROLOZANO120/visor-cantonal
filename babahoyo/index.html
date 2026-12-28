@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Babahoyo, visor de riesgo</title>
+<meta name="description" content="Mapa de riesgo del cantón Babahoyo, Los Ríos: agua vista por radar fecha por fecha, simulador de inundación, tres amenazas, censo por manzana y recinto, y sectores reportados.">
+<meta name="theme-color" content="#123e34">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123e34'/%3E%3Cpath d='M16 5c5 7 8 10.500 8 14.500a8 8 0 0 1-16 0C8 15.500 11 12 16 5z' fill='%238fc1dc'/%3E%3C/svg%3E">
+<link rel="preload" href="letra/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="letra/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+<script defer src="vendor/leaflet/leaflet.js"></script>
+<script defer src="base.js"></script>
+<script defer src="agua.js"></script>
+<script defer src="amenazas.js"></script>
+<script defer src="gente.js"></script>
+<script defer src="tablas.js"></script>
+</head>
+<body>
+<a class="saltar" href="#agua">Ir al mapa</a>
+<header class="barra">
+  <div class="marca">
+    <a class="uteq" href="https://www.uteq.edu.ec/es/identidad-corporativa"><img src="identidad/logo-uteq.webp" width="1890" height="319" alt="Universidad Técnica Estatal de Quevedo"></a>
+    <a class="fci" href="https://www.uteq.edu.ec/grado/facultad/fci"><img src="identidad/logo-fci.webp" width="180" height="135" alt="Facultad de Ciencias de la Ingeniería"></a>
+    <p class="unidad"><a href="https://www.uteq.edu.ec/grado/facultad/fci">Facultad de Ciencias de la Ingeniería</a><a href="https://www.uteq.edu.ec/es/grado/carrera/ingenieria-ambiental">Carrera de Ingeniería Ambiental</a></p>
+  </div>
+  <p class="corte">Datos hasta el 27 dic 2026</p>
+</header>
+<nav class="cantones" aria-label="Cantón">
+  <div class="fichas"><a id="ir-quevedo" href="../">Quevedo</a><a href="./" aria-current="page">Babahoyo</a></div>
+  <div class="secciones" id="secciones"><a href="#agua">Agua</a><a href="#anos">Doce años</a><a href="#amenazas">Amenazas</a><a href="#gente">Manzanas y recintos</a><a href="#reportes">Reportes</a><a href="#parroquias">Parroquias</a><a href="#metodo">Método</a><a href="#descargas" class="no-previa">Descargas</a></div>
+</nav>
+
+<main>
+<section id="agua" class="agua" aria-labelledby="t-agua">
+  <div class="panel">
+    <h1 id="t-agua">El 27 de noviembre, el agua cubría casi una cuarta parte de Babahoyo</h1>
+    <p class="entrada">Un radar en órbita ve el agua aunque haya nubes. Entre octubre y diciembre de los doce años anteriores nunca vio más de 36&nbsp;km² con agua. Este año vio 255.</p>
+    <div class="modos" role="group" aria-label="Qué mostrar en el mapa">
+      <button type="button" data-modo="fecha" aria-pressed="true">Por fecha</button>
+      <button type="button" data-modo="anos" aria-pressed="false">Años con agua</button>
+      <button type="button" data-modo="sim" aria-pressed="false">Simulador</button>
+    </div>
+    <div id="lectura" class="lectura" aria-live="polite"></div>
+  </div>
+  <div class="lienzo"><div id="mapa-agua" class="mapa" role="application" aria-label="Mapa del agua vista por radar en el cantón Babahoyo"></div>
+    <div class="flotante" id="agua-capas"></div></div>
+  <div class="tiempo" id="tiempo">
+    <div class="mandos"><button type="button" id="ant" aria-label="Fecha anterior">‹</button><button type="button" id="play" aria-pressed="false">Reproducir</button><button type="button" id="sig" aria-label="Fecha siguiente">›</button></div>
+    <div class="curva" id="curva" tabindex="0" role="slider" aria-label="Fecha de la pasada del satélite"></div>
+  </div>
+</section>
+
+<section id="anos" class="bloque">
+  <div class="cabeza"><h2>2026 tuvo la inundación más grande de los doce años con radar</h2>
+  <p>Cada mapa muestra el día con más agua de ese año. Toca uno para verlo en el mapa grande. El satélite pasa cada pocos días (en 2015, cada dos o tres semanas), así que algún pico pudo quedar entre dos pasadas.</p></div>
+  <div id="doce" class="doce"></div>
+</section>
+
+<section id="rio" class="bloque dos">
+  <div><h2>Con el río en 6,75 m, el agua entra a las casas. El 26 de noviembre llegó a 7,39 m</h2>
+  <p>El municipio mide el río Babahoyo en la ciudad, en metros sobre el nivel del mar. La cota máxima de referencia es 7,10 m. Aquí están las lecturas que se publicaron en marzo y en noviembre.</p>
+  <p class="nota">Un mismo nivel no siempre cubre la misma superficie: con 6,5 a 6,7 m el radar vio desde unos 170 hasta unos 250 km² con agua. Por eso el simulador usa superficie y no nivel. El alcalde habló de hasta 7,80 m en marzo; no encontramos una lectura publicada esos días que lo confirme.</p></div>
+  <div id="nivel" class="grafico"></div>
+</section>
+
+<section id="amenazas" class="bloque">
+  <div class="cabeza"><h2>Inundación y socavamiento son amenaza alta; los deslizamientos, baja</h2>
+  <p>Es la clasificación oficial del cantón en el plan de desarrollo de Los Ríos (2024). Los tres mapas se mueven juntos y muestran la evidencia de cada una.</p></div>
+  <div class="mandos-mapas">
+    <div class="modos chico" role="group" aria-label="Encuadre"><button type="button" data-enc="canton" aria-pressed="true">Cantón</button><button type="button" data-enc="ciudad" aria-pressed="false">Ciudad</button></div>
+    <label>Fondo <select id="am-fondo"><option value="relieve">Relieve</option><option value="altura">Alturas</option><option value="osm" class="no-previa">Calles OSM</option></select></label>
+    <label class="tic"><input type="checkbox" id="am-par" checked> Parroquias</label>
+    <label class="tic"><input type="checkbox" id="am-rio" checked> Ríos</label>
+    <label class="tic"><input type="checkbox" id="am-via"> Vías</label>
+  </div>
+  <div id="am-altura" class="leyenda" hidden></div>
+  <div class="tres">
+    <article><header><h3>Inundación</h3><span class="clase alta">Alta</span></header><div id="am-inu" class="mapa" role="application" aria-label="Mapa de inundación"></div>
+      <div class="leyenda" id="ley-inu"></div><p>Años con agua entre 2015 y 2026, de enero a mayo. En 101&nbsp;km² hubo agua los doce años.</p></article>
+    <article><header><h3>Socavamiento</h3><span class="clase alta">Alta</span></header><div id="am-soc" class="mapa" role="application" aria-label="Mapa de socavamiento"></div>
+      <div class="leyenda" id="ley-soc"></div><p id="txt-soc"></p></article>
+    <article><header><h3>Deslizamiento</h3><span class="clase baja">Baja</span></header><div id="am-des" class="mapa" role="application" aria-label="Mapa de deslizamiento"></div>
+      <div class="leyenda" id="ley-des"></div><p>Solo 43&nbsp;km² (4&nbsp;%) tienen pendiente mayor a 12&nbsp;%. Están en los cerros del noreste y en el extremo sureste.</p></article>
+  </div>
+  <div class="tabla-ancha"><table class="oficial"><caption>Clasificación oficial de las nueve amenazas del cantón</caption><thead><tr><th scope="col">Nivel</th><th scope="col">Amenazas</th></tr></thead><tbody>
+    <tr><th scope="row"><span class="clase alta">Alta</span></th><td>Inundación, socavamiento, sedimentación, eventos peligrosos</td></tr>
+    <tr><th scope="row"><span class="clase media">Media</span></th><td>Sismo, incendios, lluvias intensas</td></tr>
+    <tr><th scope="row"><span class="clase baja">Baja</span></th><td>Deslizamiento, sequía</td></tr></tbody></table></div>
+</section>
+
+<section id="gente" class="gente" aria-labelledby="t-gente">
+  <div class="cabeza"><h2 id="t-gente">Quién vive ahí: manzanas de la ciudad y recintos del campo</h2>
+  <p>Censo 2022 de 1.977 manzanas y 576 recintos: el 99,9&nbsp;% de la población. Toca uno para ver su ficha. Acércate para ver los edificios.</p></div>
+  <div class="herramientas">
+    <div class="busca"><label for="buscar">Buscar</label><input id="buscar" type="search" autocomplete="off" placeholder="Recinto, calle, escuela…" role="combobox" aria-expanded="false" aria-controls="hallazgos"><ul id="hallazgos" role="listbox" hidden></ul></div>
+    <label>Variable del censo <select id="variable"></select></label>
+    <div class="modos chico" role="group" aria-label="Unidad"><button type="button" data-uni="pct" aria-pressed="true">Porcentaje</button><button type="button" data-uni="num" aria-pressed="false">Cantidad</button></div>
+    <label>Agua <select id="g-agua"><option value="2026-11-27">27 nov 2026</option><option value="2026-03-13">13 mar 2026</option><option value="2026-12-27">27 dic 2026</option><option value="anos">Años con agua</option><option value="">Sin agua</option></select></label>
+    <label>Lugares <select id="g-lug"><option value="">Ninguno</option><option value="edu">Centros educativos</option><option value="sal">Centros de salud</option><option value="pub">Edificios públicos</option><option value="tem">Templos</option><option value="dep">Canchas</option><option value="par">Parques</option><option value="cem">Cementerios</option><option value="gas">Gasolineras</option><option value="ref">Otras referencias</option></select></label>
+    <details class="mas"><summary>Más capas</summary><div>
+      <label class="tic"><input type="checkbox" id="g-edi" checked> Edificios al acercarse</label>
+      <label class="tic"><input type="checkbox" id="g-rep" checked> Sectores reportados</label>
+      <label class="tic"><input type="checkbox" id="g-par" checked> Parroquias</label>
+      <label class="tic"><input type="checkbox" id="g-zon"> Zonas censales</label>
+      <label class="tic no-previa"><input type="checkbox" id="g-osm"> Calles OSM</label></div></details>
+    <button type="button" id="varias" class="boton" aria-pressed="false">Seleccionar varias</button>
+  </div>
+  <div class="taller">
+    <div class="lienzo"><div id="mapa-gente" class="mapa" role="application" aria-label="Mapa de manzanas y recintos"></div>
+      <div class="flotante enc"><button type="button" id="g-canton">Cantón</button><button type="button" id="g-ciudad">Ciudad</button></div>
+      <div id="ley-gente" class="leyenda sobre"></div></div>
+    <aside id="ficha" class="ficha" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="reportes" class="bloque">
+  <div class="cabeza"><h2>Lo que reportaron las autoridades y la prensa, lugar por lugar</h2>
+  <p>Reportes de la Secretaría Nacional de Gestión de Riesgos (SNGR) y de medios, de enero de 2024 a diciembre de 2026. No es un registro completo: un sector sin reporte también pudo inundarse.</p></div>
+  <div class="mandos-mapas"><div class="modos chico" id="f-anio" role="group" aria-label="Periodo"></div><label>Parroquia <select id="f-par"></select></label><p id="f-res" class="nota"></p></div>
+  <ol id="lista" class="lista"></ol>
+  <button type="button" id="lista-mas" class="boton">Mostrar todos</button>
+  <div id="albergues"></div>
+</section>
+
+<section id="parroquias" class="bloque">
+  <div class="cabeza"><h2>Pimocha es la parroquia con más agua y con más gente cerca de ella</h2>
+  <p>Toca un encabezado para ordenar. Las personas cerca del agua son una estimación: reparten la población de cada manzana o recinto entre sus edificaciones.</p></div>
+  <div class="tabla-ancha"><table id="t-par" class="datos"></table></div>
+  <p class="nota" style="margin-top:12px">En El Salto el radar no marcó agua, pero la SNGR reportó 100 viviendas afectadas el 24 de noviembre. Entre casas el radar casi no la ve.</p>
+  <details class="zonas"><summary>Ver las 47 zonas censales</summary><div class="tabla-ancha"><table id="t-zon" class="datos"></table></div></details>
+</section>
+
+<section id="metodo" class="bloque metodo">
+  <div class="cabeza"><h2>Cómo se hizo y hasta dónde sirve</h2></div>
+  <div class="columnas">
+    <div><h3>El agua</h3><p>Se procesaron 613 pasadas del radar Sentinel-1 entre octubre de 2014 y diciembre de 2026. Un punto de 30 m cuenta como agua si su señal es muy baja (menos de −12,5 dB) y cayó al menos 3 dB frente a la época seca. Los ríos permanentes no se cuentan.</p>
+      <p>Comparado con una imagen óptica del 16 de noviembre de 2026, el mapa acierta en 90 de cada 100 puntos. De lo que marca como agua, 91&nbsp;% lo es. Se le escapa cerca de una cuarta parte del agua real.</p></div>
+    <div><h3>Lo que el radar no ve</h3><p>No ve agua bajo los árboles ni entre las casas, así que en la ciudad muestra menos de lo que hubo. Los arrozales con riego también salen como agua: entre 7 y 30&nbsp;km² en época seca.</p>
+      <p>El Salto es el ejemplo: el 27 de noviembre el radar no marcó nada ahí, y la SNGR reportó 100 viviendas afectadas.</p>
+      <p>Varios medios publicaron que el 80&nbsp;% del cantón estaba bajo el agua en noviembre. El radar midió 24&nbsp;%, y cerca de 28&nbsp;% si se corrige lo que se le escapa.</p></div>
+    <div><h3>El simulador</h3><p>Ordena cada punto según con cuánta agua en el cantón se empieza a inundar. Se probó sin usar los datos de 2026: el 27 de noviembre acertó en 77 de cada 100 puntos marcados y encontró 79 de cada 100 inundados. No es un pronóstico ni un modelo hidráulico.</p>
+      <p>Los periodos de 2, 5 y 10 años salen de solo doce años de datos. Tómalos como orden de magnitud.</p></div>
+    <div><h3>La gente y los edificios</h3><p>Cada edificio del marco censal (INEC, 2026) se comparó con el agua más cercana. Se usa 60 m, dos puntos del radar, porque junto a las casas la señal se pierde. Donde hay menos de 3 hogares solo se publican los totales.</p></div>
+    <div><h3>Los reportes</h3><p>Cada lugar lleva una calidad de ubicación. A: coincide con un recinto oficial del INEC. B: ubicado por calle o referencia. C: el nombre se repite o no es idéntico, y puede estar en otro sitio.</p></div>
+    <div><h3>Relieve</h3><p>Las alturas son de Copernicus (30 m) y pueden fallar por varios metros, tanto como el desnivel de la llanura. Por eso las zonas bajas se definen con el agua observada y no con el relieve.</p></div>
+  </div>
+  <details class="fuentes"><summary>Fuentes</summary><ul id="fuentes"></ul></details>
+</section>
+
+<section id="descargas" class="bloque no-previa">
+  <div class="cabeza"><h2>Descargar los datos</h2><p>Puedes usarlos en clase o en QGIS. Cita la fuente original de cada capa.</p></div>
+  <ul class="bajar" id="bajar"></ul>
+</section>
+</main>
+
+<footer class="pie"><p><strong>Este visor no es un aviso oficial.</strong> En una emergencia llama al 911 y sigue a la Secretaría Nacional de Gestión de Riesgos y al municipio de Babahoyo.</p>
+<p>Producto académico preliminar. Universidad Técnica Estatal de Quevedo, Facultad de Ciencias de la Ingeniería, Ingeniería Ambiental.</p></footer>
+</body>
+</html>

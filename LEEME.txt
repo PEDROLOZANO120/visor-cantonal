@@ -1,0 +1,13 @@
+Visor cantonal de Los Ríos: Quevedo y Babahoyo
+
+index.html y sus archivos    Visor de Quevedo (igual al publicado, con el selector de cantón)
+babahoyo/                    Visor de Babahoyo
+vercel.json                  Configuración de publicación
+
+Para publicarlo en la misma dirección de siempre, abre una terminal en esta carpeta y ejecuta:
+
+    npx vercel link --project quevedo-visor-cantonal
+    npx vercel --prod
+
+El primer comando une la carpeta con tu proyecto. El segundo reemplaza la página pública.
+Para ver antes una copia de prueba, usa "npx vercel" sin "--prod".

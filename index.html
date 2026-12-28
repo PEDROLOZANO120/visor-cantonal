@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b37">
+  <meta name="description" content="Atlas interactivo preliminar de inundaciones documentadas, deslizamientos y socavamiento en Quevedo, Ecuador.">
+  <title>Quevedo · Atlas de evidencias territoriales</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="exposicion.css">
+  <link rel="stylesheet" href="cantones.css">
+  <script defer src="vendor/leaflet/leaflet.js"></script>
+  <script defer src="terreno.js"></script>
+  <script defer src="inundaciones.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="tarjeta.js"></script>
+  <script defer src="exposicion.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="institution-brand">
+      <a href="https://www.uteq.edu.ec/es/identidad-corporativa" class="institution-logo"><img src="identidad/logo-uteq.webp" width="1890" height="319" alt="Universidad Técnica Estatal de Quevedo"></a>
+      <a href="https://www.uteq.edu.ec/grado/facultad/fci" class="faculty-logo"><img src="identidad/logo-fci.jpg" width="1280" height="960" alt="Logotipo de la Facultad de Ciencias de la Ingeniería"></a>
+      <div class="institution-unit">
+        <a href="https://www.uteq.edu.ec/grado/facultad/fci">Facultad de Ciencias de la Ingeniería</a>
+        <a href="https://www.uteq.edu.ec/es/grado/carrera/ingenieria-ambiental">Carrera de Ingeniería Ambiental</a>
+      </div>
+    </div>
+    <div class="top-right"><span class="status-dot"></span><span>Producto previo 01</span><span class="top-separator"></span><a class="download-link" href="descargas/quevedo_visor_cantonal.gpkg" download>Descargar datos ↧</a><span class="top-separator"></span><span>10 dic 2026</span></div>
+  </header>
+  <nav class="cantones" aria-label="Cantón"><div class="fichas"><a href="./" aria-current="page">Quevedo</a><a href="babahoyo/">Babahoyo</a></div></nav>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <p class="eyebrow">MAPA DE RIESGO · QUEVEDO, LOS RÍOS</p>
+        <h1 id="title">Tres fenómenos.<br><em>Una lectura honesta del territorio.</em></h1>
+        <p class="lead">Explore inundaciones documentadas, deslizamientos y socavamiento en Quevedo. Consulte el relieve, la población, las viviendas y las huellas de edificaciones en el mapa de manzanas.</p>
+        <a class="exposure-link" href="#exposicion">Explorar manzanas y edificios</a>
+      </div>
+      <div class="intro-side">
+        <div class="intro-kicker">Cómo leer este atlas</div>
+        <p>Los tres mapas comparten encuadre y zoom. Toque cualquier figura para conocer su identificador y procedencia.</p>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Controles cartográficos">
+      <div class="control-group"><span class="control-label">ENCUADRE</span><div class="segmented" role="group" aria-label="Encuadre"><button id="btn-canton" class="active" type="button" aria-pressed="true">Cantón completo</button><button id="btn-urban" type="button" aria-pressed="false">Área urbana</button></div></div>
+      <div class="control-group"><span class="control-label">CONTEXTO</span><label class="switchline"><input id="basemap" type="checkbox"><span>Calles OSM</span></label><label class="switchline"><input id="parishes" type="checkbox" checked><span>Parroquias</span></label><label class="switchline"><input id="rivers" type="checkbox" checked><span>Cauces</span></label></div>
+      <label class="terrain-control"><span class="control-label">RELIEVE SRTM · 30 m</span><select id="atlas-terrain" class="terrain-select" disabled></select></label>
+      <div class="sync-label"><span class="sync-icon" aria-hidden="true">↔</span> Mapas sincronizados</div>
+    </section>
+    <div id="atlas-terrain-key" class="terrain-key" aria-live="polite"></div>
+
+    <section class="map-grid" aria-label="Tres mapas comparables">
+      <article class="map-card flood">
+        <div class="card-top"><div class="panel-number">01 / INUNDACIÓN</div><div class="card-title-row"><div><h2>Inundaciones documentadas</h2><p>Huellas gráficas del estudio 2021–2023</p></div><span class="card-symbol flood-symbol" aria-hidden="true">≈</span></div></div>
+        <div id="map-flood" class="map" role="application" aria-label="Mapa de inundaciones documentadas"></div>
+        <div class="card-content">
+          <div class="data-line"><strong>16</strong><span>huellas de símbolos</span><i></i><strong>3</strong><span>trazos</span><i></i><strong>1</strong><span>sitio rotulado</span></div>
+          <div class="legend"><span class="legend-title">LEYENDA</span><span><b class="swatch flood-fill"></b> Huella gráfica</span><span><b class="swatch flood-line"></b> Trazo gráfico</span><span><b class="swatch flood-dot"></b> Sitio «zona inundable»</span></div>
+          <label class="layer-toggle"><input id="flood-marks" type="checkbox" checked> Mostrar marcas documentales</label>
+          <label class="layer-toggle"><input id="flood-sites" type="checkbox" checked> Sectores con reportes de inundación</label>
+          <div id="flood-sites-key" class="exposure-symbols flood-sites-key" hidden>
+            <span><i class="symbol-flood-a"></i>Documental</span>
+            <span><i class="symbol-flood-b"></i>Referencia cartográfica</span>
+            <span><i class="symbol-flood-c"></i>Candidato</span>
+            <span><i class="symbol-flood-u"></i>Aportado por el usuario</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="map-card landslide">
+        <div class="card-top"><div class="panel-number">02 / DESLIZAMIENTO</div><div class="card-title-row"><div><h2>Susceptibilidad a deslizamientos</h2><p>Clases oficiales y evidencia gráfica</p></div><span class="card-symbol landslide-symbol" aria-hidden="true">△</span></div></div>
+        <div id="map-landslide" class="map" role="application" aria-label="Mapa de susceptibilidad a deslizamientos"></div>
+        <div class="card-content">
+          <div class="data-line"><strong>25</strong><span>polígonos oficiales</span><i></i><strong>26</strong><span>marcas gráficas</span></div>
+          <div class="legend"><span class="legend-title">LEYENDA</span><span><b class="swatch des-medium"></b> Medio</span><span><b class="swatch des-low"></b> Bajo</span><span><b class="swatch des-null"></b> Nulo (clase original)</span><span><b class="swatch des-nodata"></b> Sin clase / sin polígono</span><span><b class="swatch des-mark"></b> Evidencia gráfica</span></div>
+          <div class="toggle-pair"><label class="layer-toggle"><input id="des-class" type="checkbox" checked> Clases oficiales</label><label class="layer-toggle"><input id="des-marks" type="checkbox" checked> Marcas documentales</label></div>
+        </div>
+      </article>
+
+      <article class="map-card scour">
+        <div class="card-top"><div class="panel-number">03 / SOCAVAMIENTO</div><div class="card-title-row"><div><h2>Exposición a socavamiento</h2><p>Clasificación oficial cantonal</p></div><span class="card-symbol scour-symbol" aria-hidden="true">◌</span></div></div>
+        <div id="map-scour" class="map" role="application" aria-label="Mapa de exposición a socavamiento"></div>
+        <div class="card-content">
+          <div class="data-line"><strong>1</strong><span>clase para todo el cantón</span><i></i><strong>0</strong><span>sitios delimitados</span></div>
+          <div class="legend"><span class="legend-title">LEYENDA</span><span><b class="swatch soc-low"></b> Bajo · nivel 1</span><span><b class="swatch river-key"></b> Cauce de referencia</span></div>
+          <label class="layer-toggle"><input id="soc-class" type="checkbox" checked> Clasificación cantonal</label>
+        </div>
+      </article>
+    </section>
+
+    <section id="exposicion" class="exposure" aria-labelledby="exposure-title">
+      <div class="exposure-heading">
+        <div>
+          <p class="eyebrow">CENSO 2022 · MARCO GEOESTADÍSTICO 2026</p>
+          <h2 id="exposure-title">Manzanas y edificaciones</h2>
+          <p>Explore la población y las viviendas junto a las referencias de inundación y el relieve. Seleccione una manzana para consultar su ficha.</p>
+        </div>
+        <p class="coverage"><strong>3.383 / 3.646</strong><span>manzanas con datos censales enlazados</span></p>
+      </div>
+      <fieldset id="exposure-controls" class="exposure-controls" disabled>
+        <label>Variable por manzana <select id="census-variable"></select></label>
+        <label>Relieve <select id="exposure-terrain" class="terrain-select"></select></label>
+        <div class="exposure-flags">
+          <label class="switchline"><input id="exposure-footprints" type="checkbox" checked> Huellas de edificios</label>
+          <label class="switchline"><input id="exposure-points" type="checkbox"> Puntos de referencia</label>
+          <label class="switchline"><input id="exposure-flood" type="checkbox" checked> Inundación documentada</label>
+          <label class="switchline"><input id="exposure-flood-sites" type="checkbox" checked> Sectores con reportes</label>
+          <label class="switchline"><input id="exposure-relief" type="checkbox"> Zonas bajas por relieve</label>
+          <label class="switchline"><input id="exposure-flood-scenario" type="checkbox"> Escenario de crecida del río</label>
+          <label class="switchline"><input id="exposure-simulator" type="checkbox" checked> Simulador lluvia → crecida</label>
+          <label class="switchline"><input id="exposure-landslide" type="checkbox" checked> Deslizamientos</label>
+          <label class="switchline"><input id="exposure-scour" type="checkbox"> Socavamiento cantonal</label>
+          <label class="switchline"><input id="exposure-parishes" type="checkbox" checked> Parroquias urbanas</label>
+          <label class="switchline"><input id="exposure-census-zones" type="checkbox"> Zonas censales</label>
+        </div>
+        <div class="segmented" role="group" aria-label="Encuadre de manzanas">
+          <button id="exposure-canton" type="button">Cantón</button>
+          <button id="exposure-center" type="button">Centro urbano</button>
+        </div>
+        <button id="census-multiple" class="select-blocks" type="button" aria-pressed="false">Seleccionar varias manzanas</button>
+        <button id="flood-select" class="select-blocks" type="button" aria-pressed="false">Seleccionar varios puntos</button>
+      </fieldset>
+      <div id="census-selection-strip" class="selection-strip" hidden><span id="census-selection-quick"></span><a href="#census-selection">Ver detalle de la selección</a></div>
+      <div class="exposure-workspace">
+        <div class="exposure-map-panel">
+          <div id="map-exposure" class="map" role="application" aria-label="Mapa de manzanas y edificaciones de Quevedo"></div>
+          <div class="exposure-keys">
+            <div id="census-key" class="census-key" aria-live="polite"></div>
+            <div id="exposure-terrain-key" class="terrain-key"></div>
+            <div class="exposure-symbols"><span><i class="symbol-flood"></i>Marca histórica</span><span><i class="symbol-house"></i>Huella de edificio</span><span><i class="symbol-point"></i>Punto de referencia</span></div>
+            <div id="exposure-simulator-key" class="relief-key simulator-key" hidden>
+              <strong>Simulador: ¿qué hizo el río cuando llovió así?</strong>
+              <label class="sim-rain">Lluvia acumulada <output id="sim-rain-out">79 mm en 3 días</output>
+                <input id="sim-rain" type="range" min="0" max="300" step="1" value="79" aria-label="Lluvia acumulada en milímetros"></label>
+              <div class="sim-options">
+                <label>Días <select id="sim-days"><option value="3" selected>3 días</option><option value="7">7 días</option></select></label>
+                <label>Dónde llueve <select id="sim-where"><option value="k" selected>Sobre el cantón Quevedo</option><option value="c">Sobre toda la cuenca</option></select></label>
+                <label>Lluvia del mes anterior <select id="sim-wet"><option value="2" selected>Muy lluvioso</option><option value="1">Normal</option><option value="0">Seco</option><option value="all">Cualquiera</option></select></label>
+                <label>Mancha en el mapa <select id="sim-case"><option value="median" selected>Caso típico</option><option value="high">Caso alto (1 de cada 10)</option></select></label>
+              </div>
+              <div id="sim-result" aria-live="polite"></div>
+              <div class="sim-legend"><span><i style="background:#6baed6"></i>menos de 0,5 m</span><span><i style="background:#2171b5"></i>0,5–1,5 m</span><span><i style="background:#08306b"></i>más de 1,5 m (profundidad indicativa)</span><span><i style="background:#788491"></i>cauce o error del relieve (no se cuenta)</span></div>
+              <button id="sim-select" class="scenario-select" type="button" aria-pressed="false">Seleccionar manzanas</button>
+              <details class="popup-tech"><summary>Nota técnica</summary>
+                <p>No es un pronóstico ni un umbral. El simulador busca en el registro 1981–2013 (antes de la presa Baba) los episodios con lluvia parecida (CHIRPS v3, misma duración y lugar, y humedad del mes anterior en la misma tercera parte del registro) y muestra el caudal máximo que alcanzó H0347 en los 3 días siguientes. Episodios separados por más de 5 días. Si hay menos de 8, amplía el rango de lluvia.</p>
+                <p>La mancha usa el caudal elegido, la relación nivel–caudal de 1995–2004 y la altura del terreno sobre el cauce principal (SRTM 30 m): mismas limitaciones que los escenarios de crecida. Solo simula el desborde del río; el anegamiento de calles por lluvia y drenaje no se simula.</p>
+              </details>
+            </div>
+            <div id="exposure-flood-scenario-key" class="relief-key scenario-key" hidden>
+              <strong>Escenario exploratorio de crecida del río Quevedo</strong>
+              <div class="segmented scenario-switch" role="group" aria-label="Periodo de retorno">
+                <button type="button" data-scenario="0" aria-pressed="true">2 años</button>
+                <button type="button" data-scenario="1" aria-pressed="false">5 años</button>
+                <button type="button" data-scenario="2" aria-pressed="false">10 años</button>
+              </div>
+              <dl id="scenario-stats" class="scenario-stats"></dl>
+              <div class="sim-legend"><span><i style="background:#2171b5"></i>zona inundada en el escenario</span><span><i style="background:#041f42"></i>cauce o celda bajo el nivel del río ya sin crecida (no se cuenta)</span></div>
+              <div id="scenario-rain" class="scenario-rain"></div>
+              <button id="scenario-select" class="scenario-select" type="button" aria-pressed="false">Seleccionar manzanas</button>
+              <details class="popup-tech"><summary>Nota técnica</summary>
+                <p>Caudal de T años del análisis de frecuencia de H0347 (caudal medio diario 1962–2013, antes de la presa Baba). Se convierte en nivel con la relación nivel–caudal de 1995–2004 y se resta el nivel que tenía el río durante la toma del relieve SRTM (11–22 feb. 2000). Esa subida se compara con la altura de cada celda sobre el cauce principal (HAND, SRTM 30 m, perfil del río condicionado). Las celdas que el relieve ya pone bajo el nivel del río con el caudal de febrero de 2000 (sin inundación registrada) se dibujan como cauce y no se cuentan: 4,3 km² del cantón y 59 manzanas.</p>
+                <p>Es un escenario, no una amenaza oficial: supone la misma subida en todo el tramo del cantón, usa niveles medios diarios (no el pico), no incluye batimetría, puentes, muros ni drenaje urbano, y el relieve SRTM incluye edificios y vegetación con error vertical de varios metros. Solo 1–2 de los 23 sectores con reportes caen en la mancha: la mayoría de los reportes urbanos no se explica por desborde directo del río. Un modelo diario de la cuenca (GR4J) reproduce los caudales observados (KGE 0,82 en calibración y 0,60 en validación), pero subestima los picos, por eso los caudales de T años salen de la serie observada.</p>
+              </details>
+            </div>
+            <div id="exposure-relief-key" class="relief-key" hidden>
+              <strong>Zonas bajas por relieve · posibles áreas inundables</strong>
+              <p class="relief-hint">Estas zonas no cambian con la lluvia: muestran dónde el terreno es bajo. <button id="relief-to-simulator" type="button">Ver cómo cambia la inundación con la lluvia →</button></p>
+              <ul id="relief-classes"></ul>
+              <details class="popup-tech"><summary>Nota técnica</summary>
+                <p>Altura de cada celda sobre el cauce al que drena (HAND), calculada con el relieve SRTM de 30 m. Las clases 2–5 m son rangos de lectura; el desborde del río usa la amplitud de nivel observada en la estación H0347 (7,48 m) y una franja de 3 km. Es un producto exploratorio: no da profundidad, extensión de un evento ni periodo de retorno.</p>
+                <p>Cada manzana se asigna a la clase que cubre la mayor parte de su superficie. La cobertura del suelo es Dynamic World 2022–2026 (10 m); «árboles» incluye plantaciones perennes como cacao, banano y palma. La población rural dispersa fuera de manzanas no se cuenta.</p>
+              </details>
+            </div>
+            <div id="exposure-landslide-key" class="exposure-symbols" hidden>
+              <strong>Deslizamientos</strong>
+              <span><i class="symbol-slide-medium"></i>Medio</span>
+              <span><i class="symbol-slide-low"></i>Bajo</span>
+              <span><i class="symbol-slide-null"></i>Nulo (clase original)</span>
+              <span><i class="symbol-slide-na"></i>Sin clase o polígono</span>
+              <span><i class="symbol-slide-mark"></i>Marca documental · tócala para seleccionar sus manzanas</span>
+            </div>
+            <div id="exposure-scour-key" class="exposure-symbols" hidden>
+              <strong>Socavamiento</strong><span><i class="symbol-scour"></i>Exposición baja · categoría para todo el cantón</span>
+            </div>
+            <div id="exposure-parishes-key" class="exposure-symbols" hidden>
+              <span><i class="symbol-urban-parish"></i>Parroquia urbana · cartografía del proyecto, 2021</span>
+            </div>
+            <div id="exposure-census-zones-key" class="exposure-symbols" hidden>
+              <span><i class="symbol-census-zone"></i>Zona censal · INEC, capa zon_a (CPV 2021)</span>
+            </div>
+            <div id="exposure-flood-sites-key" class="exposure-symbols flood-sites-key" hidden>
+              <strong>Sectores con reportes de inundación</strong>
+              <span><i class="symbol-flood-a"></i>Documental</span>
+              <span><i class="symbol-flood-b"></i>Referencia cartográfica</span>
+              <span><i class="symbol-flood-c"></i>Candidato</span>
+              <span><i class="symbol-flood-u"></i>Aportado por el usuario</span>
+            </div>
+            <p id="exposure-status" role="status">Preparando el mapa de manzanas.</p>
+          </div>
+        </div>
+        <aside class="census-detail" aria-label="Datos censales de la selección">
+          <label class="census-search">Buscar indicador <input id="census-search" type="search" placeholder="Ej.: agua, discapacidad, piso" autocomplete="off"></label>
+          <section id="flood-selection" hidden>
+            <div class="selection-heading"><h3>Sectores seleccionados</h3><button id="flood-selection-clear" type="button" disabled>Limpiar</button></div>
+            <p id="flood-selection-count" role="status"></p>
+            <ul id="flood-selection-list"></ul>
+          </section>
+          <section id="census-selection" hidden aria-labelledby="census-selection-title">
+            <div class="selection-heading"><h3 id="census-selection-title">Total de la selección</h3><span class="selection-actions"><button id="census-download" type="button" disabled title="Descargar las manzanas seleccionadas con todos sus indicadores">CSV</button><button id="census-clear" type="button" disabled>Limpiar</button></span></div>
+            <p id="census-selection-status" role="status"></p>
+            <div id="scenario-selection" class="hazard-selection scenario-box" hidden></div>
+            <div id="relief-selection" class="hazard-selection" hidden><strong>Zonas por relieve</strong><ul id="relief-selection-items"></ul></div>
+            <div id="landslide-selection" class="hazard-selection" hidden><strong>Sectores de deslizamiento</strong><ul id="landslide-selection-items"></ul></div>
+            <dl id="census-selection-totals" class="census-totals" hidden></dl>
+            <p>Los totales corresponden a las manzanas completas que selecciones.</p>
+            <details id="census-selection-indicators" open hidden><summary>Ver todos los indicadores acumulados</summary><div id="census-selection-fields"></div></details>
+            <details id="census-selection-list" hidden><summary>Ver manzanas seleccionadas</summary><ul id="census-selection-items"></ul></details>
+          </section>
+          <section id="census-individual" aria-labelledby="census-title">
+          <h3 id="census-title">Ficha de manzana</h3>
+          <p id="census-summary">Selecciona una manzana en el mapa.</p>
+          <p id="census-relief" class="relief-line" hidden></p>
+          <p id="census-scenario" class="relief-line" hidden></p>
+          <div id="census-detail-values"></div>
+          <details id="census-raw" hidden>
+            <summary>Ver tabulación censal completa</summary>
+            <label class="raw-group">Variable de la fuente <select id="census-raw-group"></select></label>
+            <div id="census-raw-values" aria-live="polite"></div>
+          </details>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <details class="method-note" id="nota-metodologica">
+      <summary>Nota metodológica y fuentes</summary>
+      <div class="method-body">
+        <p><strong>Carácter del producto.</strong> Ningún color equivale a profundidad de agua, personas afectadas o predicción de un evento futuro.</p>
+        <h3>Inundaciones documentadas</h3><p>Las figuras ubican sectores citados. Sus polígonos <strong>no delimitan el agua</strong> ni permiten calcular superficie inundada. El resto del cantón carece de evidencia cartográfica en esta fuente.</p>
+        <h3>Susceptibilidad a deslizamientos</h3><p>«Nulo» es el nombre de una clase de la fuente y <strong>no prueba ausencia</strong> de deslizamientos. Hay áreas sin clasificación, especialmente en el tejido urbano. En el mapa de manzanas, al tocar una marca documental se seleccionan las manzanas completas que tocan su huella; en los puntos, la manzana que contiene el centro del símbolo o la más cercana. Las clases oficiales MEDIO y BAJO no se superponen a manzanas del marco censal, por lo que no generan selección.</p>
+        <h3>Zonas bajas por relieve</h3><p>Producto exploratorio derivado del relieve SRTM de 30 m: altura de cada celda sobre el cauce al que drena (HAND), en rangos de lectura hasta 2 m y de 2 a 5 m, más una franja de posible desborde del río Quevedo (hasta 7,48 m sobre el río, amplitud de nivel observada en H0347, y a no más de 3 km). Señala terreno bajo respecto a los cauces, <strong>no frecuencia ni profundidad de inundación</strong>. SRTM incluye edificios y vegetación, por lo que en la ciudad la altura sale aumentada. De 23 sectores con reportes de inundación, 11 caen en estas zonas. Cada manzana se asigna a la clase que cubre la mayor parte de su superficie.</p>
+        <h3>Escenarios de crecida del río</h3><p>Manchas exploratorias para crecidas de 2, 5 y 10 años: caudal de la serie observada en H0347 (antes de la presa Baba), convertido en subida del nivel con la relación nivel–caudal de 1995–2004 y comparado con la altura del terreno sobre el cauce principal (SRTM 30 m). Una manzana se cuenta como inundada si al menos la mitad de su superficie cae en la mancha. No es una amenaza oficial ni un modelo hidráulico: no considera batimetría, puentes, muros ni drenaje urbano. La lluvia asociada a cada escenario es la lluvia CHIRPS v3 que acompañó a las crecidas observadas de ese tamaño entre 1981 y 2013 (picos de H0347 separados al menos 10 días); describe esos episodios y no es un umbral de alerta.</p>
+        <h3>Simulador lluvia → crecida</h3><p>Herramienta de consulta del registro histórico: para una lluvia elegida (3 o 7 días, sobre el cantón o la cuenca) y un estado de humedad del mes anterior, muestra qué caudal alcanzó el río en los episodios parecidos de 1981–2013 y dibuja la mancha del caso típico o del caso alto con el mismo método de los escenarios. No es un pronóstico ni un umbral de alerta.</p>
+        <h3>Exposición a socavamiento</h3><p>La fuente asigna <strong>BAJO</strong> a todo Quevedo. No distingue márgenes, puentes ni tramos concretos; la presencia de un cauce no es una medición de socavación.</p>
+        <h3>Manzanas y edificaciones</h3><p>Fuente <a href="https://www.ecuadorencifras.gob.ec/documentos/web-inec/Geografia_Estadistica/Documentos/marco_geoestadistico_2026.pdf#page=10">INEC, Marco Geoestadístico Nacional</a>. Las 263 manzanas sin enlace se indican como «Sin dato». El censo también incluye población dispersa, representada en la base de origen por localidades y sectores. Los puntos del inventario ubican sectores citados con distintos grados de precisión. Estimar viviendas o personas afectadas requiere delimitar la extensión inundada. La ficha resume el censo por manzana; una coincidencia visual con una marca histórica orienta la revisión de campo. Los porcentajes de las barras se calculan sobre la población total, las viviendas o los hogares de la manzana o selección; no son tasas oficiales con denominadores específicos.</p>
+        <h3>Trazabilidad</h3><p>Las capas se pueden consultar en el GeoPackage del proyecto. El visor preserva sus identificadores de origen y muestra solo los atributos necesarios para entender cada figura. <a href="descargas/quevedo_visor_cantonal.gpkg" download>Descargar GeoPackage para QGIS ↧</a></p>
+        <div class="method-columns">
+        <div><span class="evidence-num">01</span><h3>Evidencia localizada</h3><p>Inundación y deslizamiento incluyen símbolos reconstruidos de figuras publicadas. Su posición es aproximada y no representa el contorno físico del fenómeno.</p></div>
+        <div><span class="evidence-num">02</span><h3>Clases oficiales</h3><p>Deslizamiento mantiene BAJO, MEDIO y NULO tal como aparecen en la capa oficial. Las áreas sin clase se muestran aparte y no se interpretan como seguras.</p></div>
+        <div><span class="evidence-num">03</span><h3>Cobertura cantonal</h3><p>Socavamiento solo ofrece una categoría a escala cantonal. El mapa hace visible esa limitación para no aparentar una precisión que la fuente no tiene.</p></div>
+      </div>
+        <p><span class="footer-alert">Las fuentes de deslizamiento y socavamiento no declaran fecha.</span></p>
+      </div>
+    </details>
+  </main>
+
+  <footer><div><strong>Quevedo · Producto previo 01</strong><span>Visualización cartográfica preliminar · WGS 84 / UTM 17S en GeoPackage</span></div><div>Fuentes: capa oficial de movimientos en masa; exposición cantonal a socavamiento; Muñoz Marcillo et al. (2025), figuras 2–10; límite e hidrografía del proyecto.</div></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
