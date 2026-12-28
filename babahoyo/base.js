@@ -47,6 +47,15 @@ const B = (() => {
     return urls[f] ??= URL.createObjectURL(new Blob([Uint8Array.from(atob(p[f]), c => c.charCodeAt(0))], {type: 'image/png'}));
   }
 
+  // Un canal de una imagen, punto por punto (3 es la transparencia: mayor que cero donde hay agua).
+  async function canal(u, k) {
+    const g = new Image(); g.src = u; await g.decode(); const w = g.naturalWidth, h = g.naturalHeight, x = el('canvas', {width: w, height: h}).getContext('2d', {willReadFrequently: true});
+    x.drawImage(g, 0, 0); const d = x.getImageData(0, 0, w, h).data, v = new Uint8Array(w * h); for (let q = 0; q < v.length; q++) v[q] = d[q * 4 + k]; return {w, h, v};
+  }
+  // Dice si un lugar tiene cerca (menos de 62 m, dos puntos del radar) algún punto que cumpla la condición.
+  const PIES = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]];
+  const cercania = ({w, h, v}, [[y0, x0], [y1, x1]], vale) => (lon, lat) => { const x = Math.floor((lon - x0) / (x1 - x0) * w), y = Math.floor((y1 - lat) / (y1 - y0) * h); return PIES.some(([a, b]) => vale(v[(y + b) * w + x + a])) ? 1 : 0; };
+
   // Coordenadas guardadas como diferencias en microgrados.
   function linea(a) {
     const o = []; let x = 0, y = 0;
@@ -145,7 +154,7 @@ const B = (() => {
     const a = el('a', {href: URL.createObjectURL(new Blob(['\ufeff' + filas.map(f => f.map(c).join(',')).join('\n')], {type: 'text/csv'})), download: nombre});
     document.body.append(a); a.click(); a.remove();
   }
-  return {aviso, agua, $, el, sv, json, linea, poli, mapa, base, rotulos, rotulosBase, fecha, fechaLarga, diaAnio, sin, alVer, falla, presiona, baja, MES, CANTON, CIUDAD,
+  return {canal, cercania, MESL, aviso, agua, $, el, sv, json, linea, poli, mapa, base, rotulos, rotulosBase, fecha, fechaLarga, diaAnio, sin, alVer, falla, presiona, baja, MES, CANTON, CIUDAD,
     n0: v => nf0.format(v), n1: v => nf1.format(v), n2: v => nf2.format(v), pct: v => v > 0 && v < .1 ? '<0,1 %' : nf1.format(v) + ' %', ir: {}};
 })();
 

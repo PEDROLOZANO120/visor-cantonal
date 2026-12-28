@@ -71,7 +71,7 @@ button{cursor:pointer}
 .escalas{display:flex;gap:16px;width:100%}.tonos{flex:1 1 0}.tonos b,.num{color:var(--tinta);font-weight:600}.tonos>div{display:grid;gap:2px 1px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;margin-top:3px}.tonos i{width:auto;height:11px;border-radius:0}.leyenda .tonos span{display:block;white-space:nowrap}.tonos em{font-style:normal}.num{color:#4b3b0d}
 .escala{display:grid;grid-template-columns:repeat(12,1fr);font-size:13px;text-align:center;font-variant-numeric:tabular-nums}.escala i{height:14px}
 .tiempo{grid-column:1/-1;display:grid;grid-template-columns:clamp(330px,29vw,440px) minmax(0,1fr);border-top:1px solid var(--linea);background:#fff}
-.mandos{display:flex;align-items:center;gap:8px;padding:0 26px 0 clamp(16px,3vw,52px)}
+.mandos{display:grid;align-content:center;gap:9px;padding:0 26px 0 clamp(16px,3vw,52px)}.botones{display:flex;gap:8px}#periodo{justify-self:start;margin:-2px 0}#periodo button{height:auto;min-width:0;border:0;padding:5px 11px;font-size:14px}#estado{margin:0;font-size:14px;line-height:1.35}
 .mandos button{border:1px solid #9fb0ab;background:#fff;border-radius:8px;height:44px;min-width:44px;font-weight:600}.mandos button:hover{border-color:var(--tinta)}#play{flex:1;background:var(--agua);border-color:var(--agua);color:#fff}#play:hover{background:#08457a}
 #ant,#sig{font-size:24px;line-height:1}
 .curva{height:154px;cursor:crosshair;touch-action:pan-y;user-select:none}.curva svg,.grafico svg{display:block;width:100%;height:100%}
@@ -93,7 +93,7 @@ select{background:#fff;border:1px solid #9fb0ab;border-radius:8px;padding:8px 10
 
 /* gente */
 .gente{padding-top:58px}.gente .cabeza,.herramientas{padding-inline:clamp(16px,3vw,52px)}
-.herramientas{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin-bottom:14px;font-size:14px}.herramientas label{display:grid;gap:3px;font-weight:600}.herramientas .tic{display:flex;font-weight:500;font-size:15px}.herramientas select{font-size:15px;font-weight:400}#variable{width:220px}#g-lug{width:150px}#g-agua{width:158px}
+.herramientas{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin-bottom:14px;font-size:14px}.herramientas label{display:grid;gap:3px;font-weight:600}.herramientas .tic{display:flex;font-weight:500;font-size:15px}.herramientas select{font-size:15px;font-weight:400}#variable{width:220px}#g-lug{width:150px}#g-agua{width:196px}
 .busca{position:relative;display:grid;gap:3px;flex:1 1 170px;max-width:232px}.busca input{border:1px solid #9fb0ab;border-radius:8px;padding:8px 12px;font-size:16px;font-weight:400;width:100%;background:#fff}
 #hallazgos{position:absolute;top:100%;left:0;right:0;z-index:1000;background:#fff;border:1px solid #9fb0ab;border-radius:8px;margin:4px 0 0;padding:5px;list-style:none;max-height:330px;overflow:auto;box-shadow:0 6px 20px #102b3733}#hallazgos li{padding:8px 10px;border-radius:6px;cursor:pointer;font-size:15px;display:flex;justify-content:space-between;gap:12px}#hallazgos li span{color:var(--gris);font-size:13.5px;text-align:right}#hallazgos li[aria-selected=true],#hallazgos li:hover{background:#e7efec}
 .mas{position:relative}.mas summary{border:1px solid #9fb0ab;border-radius:8px;padding:8px 13px;background:#fff;font-weight:600;font-size:15px;cursor:pointer;list-style:none}.mas summary::after{content:" ▾"}.mas>div{position:absolute;z-index:900;top:calc(100% + 4px);right:0;width:max-content;background:#fff;border:1px solid #9fb0ab;border-radius:8px;padding:12px 15px;display:grid;gap:10px;box-shadow:0 6px 20px #102b3733}
@@ -132,7 +132,7 @@ select{background:#fff;border:1px solid #9fb0ab;border-radius:8px;padding:8px 10
 .solo-previa{display:none}[data-vista=previa] .no-previa{display:none!important}
 .cargando{color:var(--gris);padding:12px 0}
 
-@media(min-width:941px) and (max-height:830px){h1{font-size:25px}.agua .entrada{font-size:14.5px}.panel{gap:10px;padding-top:16px}.cifra b{font-size:40px}.lectura .dia{font-size:18px}.pares{font-size:14.5px}.curva{height:134px}}
+@media(min-width:941px) and (max-height:830px){h1{font-size:25px}.agua .entrada{font-size:14.5px}.panel{gap:10px;padding-top:16px}.cifra b{font-size:40px}.lectura .dia{font-size:18px}.pares{font-size:14.5px}.curva{height:138px}.mandos{gap:6px}.mandos .botones button{height:38px}#periodo button{padding:4px 10px}}
 @media(max-width:1180px){.panel .modos button{padding:9px 4px;font-size:14px}.doce{grid-template-columns:repeat(4,minmax(0,1fr))}.columnas{grid-template-columns:repeat(2,minmax(0,1fr))}.tres article{grid-template-rows:auto 320px auto 1fr}}
 @media(max-width:940px){
 .agua{display:flex;flex-direction:column;height:auto;max-height:none;min-height:0}.lienzo{order:1;height:58svh;min-height:380px}.tiempo{order:2;display:block;padding-top:10px}.mandos{padding:0 16px}.panel{order:3;overflow:visible;padding:20px 16px 8px}.agua .panel{display:contents}.agua .panel>*{order:3;margin:14px 16px 0}.agua .panel>h1{order:0;margin:18px 16px 0}.agua .panel>.entrada{order:0;margin:10px 16px 14px}.agua .panel>.modos{order:1;margin:0 16px 12px}

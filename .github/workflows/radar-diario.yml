@@ -1,0 +1,61 @@
+# Busca imágenes nuevas del satélite y actualiza el visor de Babahoyo, sin que nadie intervenga.
+# Para correrlo a mano: pestaña Actions > "Radar de Babahoyo" > Run workflow.
+name: Radar de Babahoyo
+
+on:
+  schedule:
+    - cron: '20 11 * * *' # 06:20 en Ecuador: la pasada de la tarde anterior
+    - cron: '40 21 * * *' # 16:40 en Ecuador: la pasada de la mañana
+  workflow_dispatch:
+
+permissions:
+  contents: write # guardar los datos nuevos
+  pages: write    # volver a publicar la página
+  issues: write   # avisar si pasan días sin imágenes
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  actualiza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: automatico/requisitos.txt
+      - run: pip install -q -r automatico/requisitos.txt
+
+      - name: Buscar, descargar y procesar
+        run: python automatico/actualiza.py
+
+      - name: Guardar y publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A babahoyo
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -q -F "$RUNNER_TEMP/mensaje.txt"
+          for n in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          # Lo que sube esta tarea no publica la página por sí solo: hay que pedirlo.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+      - name: Avisar si algo lleva días fallando
+        run: |
+          titulo="El radar de Babahoyo lleva días sin imágenes nuevas"
+          abierto=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$titulo\" in:title" --json number --jq '.[0].number // empty')
+          if [ -f "$RUNNER_TEMP/aviso.txt" ]; then
+            if [ -z "$abierto" ]; then
+              { echo "@$GITHUB_REPOSITORY_OWNER"; echo; cat "$RUNNER_TEMP/aviso.txt"; } > "$RUNNER_TEMP/cuerpo.txt"
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$titulo" --body-file "$RUNNER_TEMP/cuerpo.txt"
+            fi
+          elif [ -n "$abierto" ]; then
+            gh issue close "$abierto" -R "$GITHUB_REPOSITORY" --comment "Volvieron a llegar imágenes. La página ya está al día."
+          fi

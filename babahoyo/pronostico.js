@@ -34,24 +34,25 @@ async function calcula() {
       }
       return {emision, medias: medias.filter(m => m[0] < emision), miembros};
     }
-    const copia = async () => ({...await json('pronostico.json'), copia: true});
-    let S;
-    if (document.documentElement.dataset.vista === 'previa') S = await copia();
-    else try { S = await Promise.race([vivo(), new Promise((_, no) => setTimeout(() => no(new Error('GEOGLOWS tardó demasiado')), 45000))]); } catch (e) { console.warn(e); S = await copia(); }
-
-    const hoy = new Date().toISOString().slice(0, 10), viejo = S.copia && document.documentElement.dataset.vista !== 'previa' && dia(hoy) - dia(S.emision) > 3;
+    // GitHub guarda una copia del pronóstico cada día. Solo si falta la de hoy o ayer se consulta el servicio.
+    const hoy = new Date().toISOString().slice(0, 10), previa = document.documentElement.dataset.vista === 'previa';
+    let S = await json('pronostico.json').catch(e => { console.warn(e); return null; });
+    if (!previa && (!S || dia(hoy) - dia(S.emision) > 1)) try { S = await Promise.race([vivo(), new Promise((_, no) => setTimeout(() => no(new Error('GEOGLOWS tardó demasiado')), 45000))]); } catch (e) { console.warn(e); if (!S) throw e; }
+    const viejo = !previa && dia(hoy) - dia(S.emision) > 3;
     const enlace = el('a', {href: 'https://inamhi.geoglows.org/apps', target: '_blank', rel: 'noopener'}, 'visor GEOGLOWS del INAMHI');
     if (viejo) { texto.replaceChildren(el('p', {}, 'GEOGLOWS no responde en este momento. Vuelve a cargar la página más tarde o consulta el ', enlace, '.')); caja.hidden = true; return null; }
-    if (dia(S.emision) - dia(anc.f) > CAD) { texto.replaceChildren(el('p', {}, `El último dato de radar de esta página es del ${fecha(anc.f)}. Hay que actualizarlo para volver a calcular la tendencia. Mientras tanto, consulta el `, enlace, '.')); caja.hidden = true; return null; }
+    if (dia(S.emision) - dia(anc.f) > CAD) { texto.replaceChildren(el('p', {}, `La última imagen del radar es del ${fecha(anc.f)}. El pronóstico vuelve solo cuando llegue una nueva. Mientras tanto, consulta el `, enlace, '.')); caja.hidden = true; return null; }
 
     // Caudal suavizado: el agua acumulada en la llanura responde a semanas de caudal, no a un día.
-    const M = S.medias; let e = M.slice(0, 15).reduce((a, m) => a + m[1], 0) / Math.min(15, M.length), e0 = null;
+    // A veces el servicio da un día en cero entre días normales; esos días se saltan.
+    const M = S.medias.filter((m, i, l) => { const v = l.slice(Math.max(0, i - 3), i + 4).map(q => q[1]).sort((a, b) => a - b); return m[1] >= .35 * v[v.length >> 1]; }); let e = M.slice(0, 15).reduce((a, m) => a + m[1], 0) / Math.min(15, M.length), e0 = null;
     for (const [d, v] of M) { e = K * e + (1 - K) * v; if (d === anc.f) e0 = e; }
     let mi = S.miembros[0].slice(1).map(() => e);
     const med = l => { const o = [...l].sort((a, b) => a - b), n = o.length; return n % 2 ? o[n >> 1] : (o[n / 2 - 1] + o[n / 2]) / 2; };
     const sal = S.miembros.map(([d, ...q]) => { mi = mi.map((x, k) => K * x + (1 - K) * q[k]); if (e0 == null && d === anc.f) e0 = med(mi); return {d, E: mi}; })
       .filter(o => o.d > anc.f).map(o => ({d: o.d, km: med(o.E.map(x => anc.km * (x / e0) ** EXP)), h: dia(o.d) - dia(S.emision)})).map(o => ({...o, lo: Math.max(0, o.km - error(o.h)), hi: Math.min(1070, o.km + error(o.h))}));
 
+    if (sal.length < 5) throw new Error('El pronóstico es más viejo que la última imagen del radar');
     const fin = sal.at(-1), pico = sal.reduce((a, o) => o.km > a.km ? o : a), dif = fin.km - anc.km, U = 25, r5 = v => n0(Math.round(v / 5) * 5);
     const frase = Math.abs(dif) < U && pico.km - anc.km < U ? `Se mantendría cerca de ${r5(anc.km)} km² hasta el ${fecha(fin.d, false)}`
       : dif >= U ? `Subiría hasta cerca de ${r5(fin.km)} km² hacia el ${fecha(fin.d, false)}` : pico.km - anc.km >= U ? `Subiría hasta cerca de ${r5(pico.km)} km² hacia el ${fecha(pico.d, false)} y luego bajaría` : `Bajaría hasta cerca de ${r5(fin.km)} km² hacia el ${fecha(fin.d, false)}`;
@@ -62,7 +63,7 @@ async function calcula() {
     texto.replaceChildren(el('p', {class: 'dia'}, frase),
       el('dl', {class: 'pares'}, el('dt', {}, `Radar, ${fecha(anc.f, false)}`), el('dd', {}, n0(anc.km) + ' km²'), [4, 9, sal.length - 1].map(k => sal[k] && fila(sal[k])), el('dt', {}, 'Lo típico en esa fecha, 2014 a 2025'), el('dd', {}, n0(normal(fin.d).med) + ' km²')),
       el('div', {}, el('button', {type: 'button', class: 'boton', on: {click: () => B.ir.pronostico()}}, 'Ver en el mapa dónde estaría')),
-      el('p', {class: 'nota'}, el('strong', {}, 'Experimental: no es un aviso. '), S.copia ? `Copia del pronóstico del ${fecha(S.emision)}. ` : `Pronóstico del ${fecha(S.emision)}; se actualiza solo cada día. `, 'Entre paréntesis, el rango donde cayó el valor real en 8 de cada 10 pruebas.'));
+      el('p', {class: 'nota'}, el('strong', {}, 'Experimental: no es un aviso. '), `Pronóstico del ${fecha(S.emision)}; se actualiza solo cada día. `, 'Entre paréntesis, el rango donde cayó el valor real en 8 de cada 10 pruebas.'));
 
     function dibuja() {
       const w = caja.clientWidth, h = caja.clientHeight; if (!w) return;

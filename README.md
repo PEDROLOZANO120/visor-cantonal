@@ -9,7 +9,7 @@ Mapas de riesgo de dos cantones de Los Ríos, Ecuador, en un solo sitio.
 
 ## Qué hay en Babahoyo
 
-- Agua vista por radar en 117 fechas de 2026, comparada con 2014–2025.
+- Agua vista por radar en cada pasada del satélite desde enero de 2026, comparada con 2014–2025. **Se actualiza sola** cada vez que hay una imagen nueva ([cómo funciona](automatico/LEEME.md)).
 - Pronóstico a 15 días con GEOGLOWS, con mapa de agua muy probable y posible (experimental), y simulador de superficie inundada.
 - Tres amenazas: inundación, socavamiento y deslizamiento.
 - Censo 2022 por manzana, sector disperso y recinto: 186 polígonos rurales con sus 586 recintos y 16.773 edificaciones.
@@ -23,6 +23,7 @@ Mapas de riesgo de dos cantones de Los Ríos, Ecuador, en un solo sitio.
 | `index.html`, `data/`, `*.js`, `*.css` | Visor de Quevedo |
 | `babahoyo/` | Visor de Babahoyo |
 | `babahoyo/datos/`, `babahoyo/capas/` | Datos y mapas que usa el visor |
+| `automatico/` y `.github/workflows/` | El programa que agrega imágenes nuevas dos veces al día |
 
 Es un sitio estático: no necesita compilarse. Para verlo en tu computadora, abre una terminal en esta carpeta, ejecuta `python -m http.server` y entra a <http://localhost:8000>.
 

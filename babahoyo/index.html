@@ -27,18 +27,18 @@
     <a class="fci" href="https://www.uteq.edu.ec/grado/facultad/fci"><img src="identidad/logo-fci.webp" width="180" height="135" alt="Facultad de Ciencias de la Ingeniería"></a>
     <p class="unidad"><a href="https://www.uteq.edu.ec/grado/facultad/fci">Facultad de Ciencias de la Ingeniería</a><a href="https://www.uteq.edu.ec/es/grado/carrera/ingenieria-ambiental">Carrera de Ingeniería Ambiental</a></p>
   </div>
-  <p class="corte">Datos hasta el 27 dic 2026</p>
+  <p class="corte" id="corte"></p>
 </header>
 <nav class="cantones" aria-label="Cantón">
   <div class="fichas"><a id="ir-quevedo" href="../">Quevedo</a><a href="./" aria-current="page">Babahoyo</a></div>
-  <div class="secciones" id="secciones"><a href="#agua">Agua</a><a href="#pronostico">Pronóstico</a><a href="#anos">Doce años</a><a href="#amenazas">Amenazas</a><a href="#gente">Población</a><a href="#reportes">Reportes</a><a href="#parroquias">Parroquias</a><a href="#metodo">Método</a><a href="#descargas" class="no-previa">Descargas</a></div>
+  <div class="secciones" id="secciones"><a href="#agua">Agua</a><a href="#pronostico">Pronóstico</a><a href="#anos">Por año</a><a href="#amenazas">Amenazas</a><a href="#gente">Población</a><a href="#reportes">Reportes</a><a href="#parroquias">Parroquias</a><a href="#metodo">Método</a><a href="#descargas" class="no-previa">Descargas</a></div>
 </nav>
 
 <main>
 <section id="agua" class="agua" aria-labelledby="t-agua">
   <div class="panel">
-    <h1 id="t-agua">El 27 de noviembre, el agua cubría casi una cuarta parte de Babahoyo</h1>
-    <p class="entrada">Un radar en órbita ve el agua aunque haya nubes. Entre octubre y diciembre de los doce años anteriores nunca vio más de 36&nbsp;km² con agua. Este año vio 255.</p>
+    <h1 id="t-agua">El agua en Babahoyo, vista por radar</h1>
+    <p class="entrada" id="entrada">Un radar en órbita ve el agua aunque haya nubes. Este mapa muestra siempre la última imagen.</p>
     <div class="modos cuatro" role="group" aria-label="Qué mostrar en el mapa">
       <button type="button" data-modo="fecha" aria-pressed="true">Fechas</button>
       <button type="button" data-modo="pro" aria-pressed="false">Pronóstico</button>
@@ -50,7 +50,9 @@
   <div class="lienzo"><div id="mapa-agua" class="mapa" role="application" aria-label="Mapa del agua vista por radar en el cantón Babahoyo"></div>
     <div class="flotante" id="agua-capas"></div></div>
   <div class="tiempo" id="tiempo">
-    <div class="mandos"><button type="button" id="ant" aria-label="Fecha anterior">‹</button><button type="button" id="play" aria-pressed="false">Reproducir</button><button type="button" id="sig" aria-label="Fecha siguiente">›</button></div>
+    <div class="mandos"><div class="botones"><button type="button" id="ant" aria-label="Fecha anterior">‹</button><button type="button" id="play" aria-pressed="false">Reproducir</button><button type="button" id="sig" aria-label="Fecha siguiente">›</button></div>
+      <div class="modos chico" id="periodo" role="group" aria-label="Periodo del gráfico" hidden></div>
+      <p class="nota" id="estado"></p></div>
     <div class="curva" id="curva" tabindex="0" role="slider" aria-label="Fecha de la pasada del satélite"></div>
   </div>
 </section>
@@ -68,7 +70,7 @@
 </section>
 
 <section id="anos" class="bloque">
-  <div class="cabeza"><h2>2026 tuvo la inundación más grande de los doce años con radar</h2>
+  <div class="cabeza"><h2 id="t-anos">2026 tuvo la inundación más grande de los doce años con radar</h2>
   <p>Cada mapa muestra el día con más agua de ese año. Toca uno para verlo en el mapa grande. El satélite pasa cada pocos días (en 2015, cada dos o tres semanas), así que algún pico pudo quedar entre dos pasadas.</p></div>
   <div id="doce" class="doce"></div>
 </section>
@@ -112,7 +114,7 @@
     <div class="busca"><label for="buscar">Buscar</label><input id="buscar" type="search" autocomplete="off" placeholder="Recinto, calle, escuela…" role="combobox" aria-expanded="false" aria-controls="hallazgos"><ul id="hallazgos" role="listbox" hidden></ul></div>
     <label>Variable del censo <select id="variable"></select></label>
     <div class="modos chico" role="group" aria-label="Unidad"><button type="button" data-uni="pct" aria-pressed="true">Porcentaje</button><button type="button" data-uni="num" aria-pressed="false">Cantidad</button></div>
-    <label>Agua <select id="g-agua"><option value="2026-11-27">27 nov 2026</option><option value="2026-03-13">13 mar 2026</option><option value="2026-12-27">27 dic 2026</option><option value="est">Estimado a 15 días</option><option value="anos">Años con agua</option><option value="">Sin agua</option></select></label>
+    <label>Agua <select id="g-agua"><option value="2026-11-27">27 nov 2026</option><option value="2026-03-13">13 mar 2026</option><option value="est">Estimado a 15 días</option><option value="anos">Años con agua</option><option value="">Sin agua</option></select></label>
     <label>Lugares <select id="g-lug"><option value="">Ninguno</option><option value="edu">Centros educativos</option><option value="sal">Centros de salud</option><option value="pub">Edificios públicos</option><option value="tem">Templos</option><option value="dep">Canchas</option><option value="par">Parques</option><option value="cem">Cementerios</option><option value="gas">Gasolineras</option><option value="ref">Otras referencias</option></select></label>
     <details class="mas"><summary>Más capas</summary><div>
       <label class="tic"><input type="checkbox" id="g-sec" checked> Sectores dispersos</label>
@@ -152,11 +154,13 @@
 <section id="metodo" class="bloque metodo">
   <div class="cabeza"><h2>Cómo se hizo y hasta dónde sirve</h2></div>
   <div class="columnas">
-    <div><h3>El agua</h3><p>Se usaron 612 pasadas del radar Sentinel-1 entre octubre de 2014 y diciembre de 2026. Se descartó la del 31 de mayo de 2026 porque la imagen llegó corrida más de un kilómetro. Un punto de 30 m cuenta como agua si su señal es muy baja (menos de −12,5 dB) y cayó al menos 3 dB frente a la época seca. Los ríos permanentes no se cuentan.</p>
+    <div><h3>El agua</h3><p>Se han usado <span id="n-pasadas">612</span> pasadas del radar Sentinel-1, desde octubre de 2014 hasta el <span id="f-pasadas">27 dic 2026</span>. Se descartó la del 31 de mayo de 2026 porque la imagen llegó corrida más de un kilómetro. Un punto de 30 m cuenta como agua si su señal es muy baja (menos de −12,5 dB) y cayó al menos 3 dB frente a la época seca. Los ríos permanentes no se cuentan.</p>
       <p>Comparado con una imagen óptica del 16 de noviembre de 2026, el mapa acierta en 90 de cada 100 puntos. De lo que marca como agua, 91&nbsp;% lo es. Se le escapa cerca de una cuarta parte del agua real.</p></div>
     <div><h3>Lo que el radar no ve</h3><p>No ve agua bajo los árboles ni entre las casas, así que en la ciudad muestra menos de lo que hubo. Los arrozales con riego también salen como agua: entre 7 y 30&nbsp;km² en época seca.</p>
       <p>El Salto es el ejemplo: el 27 de noviembre el radar no marcó nada ahí, y la SNGR reportó 100 viviendas afectadas.</p>
       <p>Varios medios publicaron que el 80&nbsp;% del cantón estaba bajo el agua en noviembre. El radar midió 24&nbsp;%, y cerca de 28&nbsp;% si se corrige lo que se le escapa.</p></div>
+    <div><h3>Cómo se actualiza</h3><p>Un programa en GitHub busca imágenes nuevas dos veces al día, sin que nadie lo opere. Sentinel-1 pasa sobre el cantón cada 2 a 4 días y la imagen suele estar lista entre 3 y 10 horas después.</p>
+      <p>El programa la descarga, marca el agua con las mismas reglas y publica el mapa. Antes revisa que cubra todo el cantón, que no venga corrida y que no marque agua en la ciudad sin motivo. Si no pasa esa revisión, no la muestra. También guarda cada día el pronóstico de GEOGLOWS. <a href="https://github.com/PEDROLOZANO120/visor-cantonal/tree/main/automatico" target="_blank" rel="noopener">Ver el programa</a>.</p></div>
     <div><h3>El simulador</h3><p>Ordena cada punto según con cuánta agua en el cantón se empieza a inundar. Se probó sin usar los datos de 2026: el 27 de noviembre acertó en 77 de cada 100 puntos marcados y encontró 79 de cada 100 inundados. No es un pronóstico ni un modelo hidráulico.</p>
       <p>Las personas cerca del agua salen de lo que midió el radar en 2026 para cada superficie. El error típico es de 15&nbsp;%.</p>
       <p>Los periodos de 2, 5 y 10 años salen de solo doce años de datos. Tómalos como orden de magnitud.</p></div>
