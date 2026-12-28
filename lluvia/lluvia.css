@@ -1,0 +1,33 @@
+/* Apartado «Lluvia prevista» (lluvia.js). Trae sus propios colores y medidas, para verse igual en la página de Quevedo y en la de Babahoyo.
+   Azul = milímetros. Amarillo, naranja, rojo y gris oscuro = solo el nivel de la advertencia oficial del INAMHI. */
+.lluvia{--ll-tinta:#102b37;--ll-gris:#3b5056;--ll-linea:#d3dcd8;--ll-azul:#0b5a9d;--ll-riel:#dde5e2;color:var(--ll-tinta);font:16px/1.55 "DM Sans",Arial,sans-serif;scroll-margin-top:70px}
+.lluvia.lluvia-atlas{padding:34px 3px 44px;border-top:1px solid var(--ll-linea)}
+.lluvia *{box-sizing:border-box;min-width:0}
+.lluvia p{margin:0}.lluvia a{color:#0f5c72;text-underline-offset:2px}
+.lluvia h2{font:600 clamp(25px,2.6vw,36px)/1.12 Fraunces,Georgia,serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lluvia h3{font:600 20px/1.2 Fraunces,Georgia,serif;letter-spacing:-.015em;margin:0}
+.ll-dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
+.ll-texto,.ll-lado,.ll-uno{display:grid;gap:14px}.ll-uno{max-width:860px}
+.ll-entrada{color:var(--ll-gris);font-size:15.5px;line-height:1.5;max-width:72ch}
+.ll-cifra{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ll-cifra b{font:600 46px/1 Fraunces,Georgia,serif;color:var(--ll-azul);letter-spacing:-.03em;white-space:nowrap}.ll-cifra span{color:var(--ll-gris)}
+.ll-prob{display:grid;gap:6px;font-size:15px;margin:0;padding:0;list-style:none}
+.ll-prob li{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 92px;align-items:center;gap:10px}
+.ll-fo{display:block;background:var(--ll-riel);border-radius:0 4px 4px 0}.ll-fo i{display:block;height:9px;background:var(--ll-azul);border-radius:0 4px 4px 0;min-width:1px}
+.ll-va{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ll-aviso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;border-top:1px solid var(--ll-linea);padding-top:12px;font-size:15.5px}
+.ll-aviso>span:only-child{grid-column:1/-1}.ll-aviso i{width:13px;height:13px;border-radius:2px;margin-top:6px}.ll-aviso strong{font-weight:600}
+.ll-n1{background:#f3d200}.ll-n2{background:#f6a000}.ll-n3{background:#e30613}.ll-n4{background:#454545}
+.ll-tramos{margin:0;display:grid;gap:10px}
+.ll-barras{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 6px;height:210px;border-bottom:1px solid var(--ll-linea);padding-bottom:42px;position:relative}
+.ll-barras>div{display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;position:relative;text-align:center}
+.ll-barras b{font-weight:600;font-size:14.5px;line-height:1.3;font-variant-numeric:tabular-nums}
+.ll-barras i{display:block;width:100%;max-width:56px;align-self:end;background:#8fb4d6;border-radius:4px 4px 0 0}
+.ll-barras .ll-mas i{background:var(--ll-azul)}
+.ll-h,.ll-d{position:absolute;left:0;right:0;font-size:13px;line-height:1.3;color:var(--ll-gris);white-space:nowrap}.ll-h{top:calc(100% + 5px)}.ll-d{top:calc(100% + 23px);text-align:left;color:var(--ll-tinta);font-weight:600;overflow:visible}
+.ll-tramos figcaption,.ll-nota{font-size:14px;color:var(--ll-gris);line-height:1.5}.ll-nota strong{color:var(--ll-tinta);font-weight:600}
+.ll-enlaces{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15.5px}.ll-enlaces a{display:inline-block;font-weight:600;padding:4px 0;touch-action:manipulation}.ll-corto{display:none}
+.lluvia a:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+@media(max-width:940px){.ll-dos{grid-template-columns:minmax(0,1fr);gap:26px}}
+@media(pointer:coarse){.ll-enlaces a{padding:10px 0}}
+@media(max-width:640px){.ll-largo{display:none}.ll-corto{display:inline}.ll-cifra b{font-size:40px}.ll-prob li{grid-template-columns:minmax(0,1fr) 84px}.ll-prob li>span:first-child{grid-column:1/-1}.ll-barras{gap:0 3px;height:190px}.ll-barras b{font-size:13px}.ll-h{font-size:11.5px}.ll-d{font-size:12px}}
+@media print{.lluvia a{color:inherit;text-decoration:none}}
