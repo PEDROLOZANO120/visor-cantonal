@@ -81,6 +81,7 @@ svg text{font-family:var(--f);font-size:13px;fill:#44575c}svg .fu{font-weight:60
 .doce{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 18px}
 .doce button{border:0;background:none;padding:0;text-align:left;display:grid;gap:3px;border-radius:6px}.doce img{width:100%;height:auto;display:block}.doce b{font:600 19px/1.2 var(--t)}.doce span{font-size:14px;color:var(--gris)}.doce .km{height:9px;background:var(--agua);border-radius:0 4px 4px 0;margin:3px 0}.doce button:hover b{text-decoration:underline}
 .dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}.dos>div:first-child{display:grid;gap:14px}.grafico{height:330px}
+.confiar{margin-top:12px}.confiar summary{cursor:pointer;font-weight:600}.confiar p{font-size:15px;color:#3b5056;margin-top:9px}.pares small{font-weight:400;color:var(--gris);font-size:13.5px}#pro-grafico{height:350px}#pronostico .lectura .pares{font-size:15.5px}
 .mandos-mapas{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:16px;font-size:15px}
 select{background:#fff;border:1px solid #9fb0ab;border-radius:8px;padding:8px 10px;max-width:100%}
 #am-altura{margin:-4px 0 14px}

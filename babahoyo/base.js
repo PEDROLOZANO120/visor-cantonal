@@ -23,7 +23,7 @@ const B = (() => {
       else if (k === 'class') n.className = v;
       else n.setAttribute(k, v === true ? '' : v);
     }
-    n.append(...hijos.flat().filter(h => h != null && h !== false));
+    n.append(...hijos.flat(Infinity).filter(h => h != null && h !== false));
     return n;
   }
   const SVG = 'http://www.w3.org/2000/svg';

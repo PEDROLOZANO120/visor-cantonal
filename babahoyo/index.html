@@ -14,6 +14,7 @@
 <script defer src="vendor/leaflet/leaflet.js"></script>
 <script defer src="base.js"></script>
 <script defer src="agua.js"></script>
+<script defer src="pronostico.js"></script>
 <script defer src="amenazas.js"></script>
 <script defer src="gente.js"></script>
 <script defer src="tablas.js"></script>
@@ -30,7 +31,7 @@
 </header>
 <nav class="cantones" aria-label="Cantón">
   <div class="fichas"><a id="ir-quevedo" href="../">Quevedo</a><a href="./" aria-current="page">Babahoyo</a></div>
-  <div class="secciones" id="secciones"><a href="#agua">Agua</a><a href="#anos">Doce años</a><a href="#amenazas">Amenazas</a><a href="#gente">Manzanas y recintos</a><a href="#reportes">Reportes</a><a href="#parroquias">Parroquias</a><a href="#metodo">Método</a><a href="#descargas" class="no-previa">Descargas</a></div>
+  <div class="secciones" id="secciones"><a href="#agua">Agua</a><a href="#pronostico">Pronóstico</a><a href="#anos">Doce años</a><a href="#amenazas">Amenazas</a><a href="#gente">Manzanas y recintos</a><a href="#reportes">Reportes</a><a href="#parroquias">Parroquias</a><a href="#metodo">Método</a><a href="#descargas" class="no-previa">Descargas</a></div>
 </nav>
 
 <main>
@@ -51,6 +52,17 @@
     <div class="mandos"><button type="button" id="ant" aria-label="Fecha anterior">‹</button><button type="button" id="play" aria-pressed="false">Reproducir</button><button type="button" id="sig" aria-label="Fecha siguiente">›</button></div>
     <div class="curva" id="curva" tabindex="0" role="slider" aria-label="Fecha de la pasada del satélite"></div>
   </div>
+</section>
+
+<section id="pronostico" class="bloque dos">
+  <div><h2>El agua en los próximos 15 días, según GEOGLOWS</h2>
+  <p>GEOGLOWS calcula cada día el caudal de los ríos del mundo con los pronósticos del centro europeo ECMWF. Aquí sirve para estimar si la superficie con agua sube o baja desde la última pasada del radar.</p>
+  <div id="pro-texto" class="lectura" aria-live="polite"><p class="cargando">Consultando GEOGLOWS…</p></div></div>
+  <div><div id="pro-grafico" class="grafico"></div>
+  <details class="confiar"><summary>Cuánto confiar en esto</summary>
+    <p>Es experimental y no es un aviso. Se probó con 33 pronósticos de octubre a diciembre de 2026. Entre 10 y 15 días se equivocó 24&nbsp;km² en promedio; suponer que todo sigue igual falla 32. Entre 5 y 9 días la ventaja es menor: 24 contra 28. Acertó si el agua subía o bajaba 7 de cada 10 veces.</p>
+    <p>No se muestra el caudal en m³/s porque en esta cuenca sale demasiado alto. En el río Zapotal, en Lechugal, las sequías de 2002, 2006 y 2013 terminaron en 18 a 22 m³/s; en el modelo, el mes más seco de esos años no baja de 229. Tampoco acierta el día del pico: el río lo tuvo el 26 de noviembre y la simulación lo puso el 11.</p>
+    <p>El INAMHI tiene su propio <a href="https://inamhi.geoglows.org/apps" target="_blank" rel="noopener">visor GEOGLOWS para Ecuador</a>.</p></details></div>
 </section>
 
 <section id="anos" class="bloque">
