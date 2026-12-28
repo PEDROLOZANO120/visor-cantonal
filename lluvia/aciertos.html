@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123e34"><title>Aciertos · Lluvia en Los Ríos</title>
+<meta name="description" content="Lo que dijo el boletín de lluvia de Los Ríos comparado con la lluvia que midieron las estaciones del INAMHI, estación por estación.">
+<style>
+/* Pagina publica de aciertos. La arma publicar.py: pone la cabecera del visor donde dice CABECERA y deja al lado aciertos.json. Mismos colores y medidas que el boletin y la aplicacion. */
+:root{color-scheme:light;--fondo:#fff;--velo:#f4f6f8;--t1:#16212b;--t2:#55626e;--linea:#e1e6ea;--eje:#b6c0c8;--tinta:#17395a;--enlace:#1b4f7d;--dato:#3b78b5;--suave:#aed1f0;--bien:#1c6a3a;--mal:#ab2119;--avi:#7a5200}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#10161c;--velo:#18212a;--t1:#e8edf1;--t2:#a0acb7;--linea:#28333d;--eje:#4a5865;--tinta:#9fc6e9;--enlace:#8fbbe3;--dato:#5b97cd;--suave:#285077;--bien:#6fc48b;--mal:#ff9a8f;--avi:#e6b455}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--fondo);color:var(--t1);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:26px max(28px,env(safe-area-inset-right)) 64px max(28px,env(safe-area-inset-left))}
+.enc{padding-bottom:20px}h1{font-size:28px;line-height:1.2;letter-spacing:-.015em;font-weight:600;margin:0 0 8px;text-wrap:balance}.enc p{margin:4px 0;max-width:74ch}
+.sec{display:grid;grid-template-columns:246px minmax(0,1fr);gap:14px 52px;align-items:start;border-top:1px solid var(--linea);padding:24px 0 30px}.tit p{color:var(--t2);font-size:14.5px;line-height:1.5}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.008em;font-weight:600;margin:0 0 6px;text-wrap:balance}p{margin:6px 0;max-width:68ch;text-wrap:pretty}.con>:first-child{margin-top:2px}.s{color:var(--t2);font-size:14px;line-height:1.5}strong{font-weight:600}a{color:var(--enlace);text-underline-offset:2px}
+.elegir{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px}.elegir label{font-size:14.5px;color:var(--t2)}
+select{font:inherit;font-size:14.5px;color:var(--t1);background-color:var(--fondo);border:1px solid var(--eje);border-radius:5px;padding:7px 34px 7px 14px;min-height:40px;max-width:100%;cursor:pointer;touch-action:manipulation;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--t2) 50%),linear-gradient(135deg,var(--t2) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat}option,optgroup{background:var(--fondo)}
+@media(hover:hover) and (pointer:fine){select:hover{border-color:var(--t2)}summary:hover{color:var(--t1)}}
+@media(pointer:coarse){select{min-height:44px;font-size:16px}}
+:focus-visible{outline:2px solid var(--enlace);outline-offset:2px}
+.c{overflow-x:auto;margin:4px 0}table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}th{font-weight:400;font-size:13.5px;line-height:1.35;color:var(--t2);text-align:right;padding:4px 10px 7px;border-bottom:1px solid var(--eje);vertical-align:bottom}td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--linea);vertical-align:top}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}th.i,td.i{text-align:left}td.n{white-space:nowrap}
+.bien,.mal,.avi,.nada{white-space:nowrap;font-weight:600}.bien{color:var(--bien)}.mal{color:var(--mal)}.avi{color:var(--avi)}.nada{color:var(--t2);font-weight:400}
+details{margin:12px 0 0}summary{cursor:pointer;color:var(--enlace);font-size:15px;padding:8px 0}details>.c{margin-top:4px}
+svg{display:block}svg text{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--t2)}svg g:focus{outline:none}svg g:focus-visible rect{stroke:var(--enlace);stroke-width:2}.le{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:13.5px;color:var(--t2);margin:12px 0 0;line-height:1.45}.le span{display:flex;align-items:center;gap:7px}
+#t{position:fixed;pointer-events:none;background:var(--t1);color:var(--fondo);font-size:13px;line-height:1.45;padding:7px 11px;border-radius:4px;max-width:280px;opacity:0;white-space:pre-line;z-index:5;left:0;top:0;transition:opacity 110ms ease-out}
+.pie{border-top:1px solid var(--linea);padding-top:18px;color:var(--t2);font-size:14px}
+@media(max-width:940px){main{padding:20px 24px 56px}.sec{grid-template-columns:minmax(0,1fr);padding:20px 0 26px}}
+@media(max-width:599px){main{padding:16px 16px 48px}h1{font-size:24px}td,th{padding-left:6px;padding-right:6px}table{font-size:13.5px}.elegir select{flex:1 0 100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{#t{display:none}}
+</style></head><body><style>@font-face{font-family:Fraunces;src:url(../babahoyo/letra/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.sitio{font:14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}.sitio a{text-decoration:none}.sitio-barra{background:#123e34;border-bottom:2px solid #c5a24b;display:flex;align-items:center;gap:15px;padding:12px clamp(16px,3vw,52px)}
+.sitio-barra img{display:block;width:clamp(142px,15vw,220px);height:auto}.sitio-barra>a{padding-right:14px;border-right:1px solid #ffffff38;flex:none}.sitio-barra p{display:grid;gap:2px;margin:0;max-width:none}.sitio-barra p a{color:#f7fbf8;font-weight:700}.sitio-barra p a+a{color:#f3d886;font-size:13px}
+.sitio-fichas{background:#0d2f28;display:flex;gap:4px;padding:8px clamp(16px,3vw,52px) 0}.sitio-fichas a{padding:9px 22px 10px;border-radius:9px 9px 0 0;background:#1d5043;color:#d5e6e0;font:600 17px/1.2 Fraunces,Georgia,serif;touch-action:manipulation}
+.sitio-fichas a[aria-current]{background:var(--fondo,#fff);color:var(--t1,#102b37)}.sitio a:focus-visible,.sitio select:focus-visible,.sitio button:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.sitio-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:0 clamp(16px,3vw,52px);background:var(--fondo,#fff);border-bottom:1px solid var(--eje,#b6c0c8)}
+.sitio-sub nav{display:flex;gap:0 24px}.sitio-sub nav a{color:var(--t2,#55626e);font-size:15px;line-height:1.4;padding:12px 0 10px;border-bottom:2px solid transparent;white-space:nowrap;touch-action:manipulation}.sitio-sub nav a[aria-current]{color:var(--t1,#16212b);border-color:var(--tinta,#17395a);font-weight:600}
+.sitio-ctl{display:flex;gap:8px;align-items:center;padding:8px 0}.sitio-ctl select,.sitio-bot{font:inherit;font-size:14.5px;line-height:1.3;color:var(--t1,#16212b);background-color:var(--fondo,#fff);border:1px solid var(--eje,#b6c0c8);border-radius:5px;padding:7px 14px;min-height:40px;margin:0;cursor:pointer;touch-action:manipulation}
+.sitio-ctl select{appearance:none;max-width:390px;text-overflow:ellipsis;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--t2,#55626e) 50%),linear-gradient(135deg,var(--t2,#55626e) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.sitio-bot{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;user-select:none;-webkit-user-select:none;transition:transform 140ms cubic-bezier(.23,1,.32,1)}.sitio-bot:active{transform:scale(.97)}
+.sitio-viejo{margin:0;max-width:none;padding:11px clamp(16px,3vw,52px);background:#fff4d6;color:#4a3500;font-size:15px;line-height:1.45}.sitio-viejo a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media(hover:hover) and (pointer:fine){.sitio-fichas a:hover{background:#266353}.sitio-fichas a[aria-current]:hover{background:var(--fondo,#fff)}.sitio-barra p a:hover{text-decoration:underline}.sitio-sub nav a:hover{color:var(--t1,#16212b)}.sitio-ctl select:hover,.sitio-bot:hover{border-color:var(--t2,#55626e)}}
+@media(pointer:coarse){.sitio-ctl select,.sitio-bot{min-height:44px}.sitio-ctl select{font-size:16px}}
+@media(max-width:700px){.sitio-fichas a{flex:1;text-align:center;padding-inline:8px}.sitio-barra p{font-size:13px}.sitio-sub{display:block}.sitio-sub nav{overflow-x:auto;scrollbar-width:none}.sitio-ctl{flex-wrap:wrap;padding:2px 0 10px}.sitio-ctl select{flex:1 0 100%;max-width:none}.sitio-bot{flex:1}}
+@media(prefers-reduced-motion:reduce){.sitio-bot{transition:none}}@media print{.sitio{display:none}}</style><div class="sitio"><header class="sitio-barra"><a href="https://www.uteq.edu.ec/es/identidad-corporativa"><img src="../identidad/logo-uteq.webp" width="1890" height="319" alt="Universidad Técnica Estatal de Quevedo"></a><p><a href="https://www.uteq.edu.ec/grado/facultad/fci">Facultad de Ciencias de la Ingeniería</a><a href="https://www.uteq.edu.ec/es/grado/carrera/ingenieria-ambiental">Carrera de Ingeniería Ambiental</a></p></header>
+<nav class="sitio-fichas" aria-label="Visor cantonal"><a href="../">Quevedo</a><a href="../babahoyo/">Babahoyo</a><a href="./" aria-current="page">Lluvia</a></nav>
+<div class="sitio-sub"><nav aria-label="Lluvia"><a href="./">Boletín</a><a href="aciertos.html" aria-current="page">Aciertos</a><a href="metodologia.html">Metodología</a></nav></div></div>
+<main>
+<div class="enc"><h1>Qué tan bien acierta el boletín</h1><p>Aquí se compara lo que dice el boletín con la lluvia que midieron las estaciones del INAMHI. Esas mediciones son datos en tiempo real, sin validar.</p><p class="s" id="al-dia"></p></div>
+<div class="sec"><div class="tit"><h2>Boletines emitidos</h2><p>Cada boletín se califica solo cuando termina su período y llega la lluvia medida.</p></div><div class="con" id="a-emitidos"><p class="s">Cargando…</p></div></div>
+<div class="sec"><div class="tit"><h2>Prueba con días pasados</h2><p>No son boletines emitidos. Es lo que este método habría dicho en días que ya pasaron, comparado con lo que midió cada estación.</p></div><div class="con"><div class="elegir"><label for="est">Estación</label><select id="est"></select></div><p id="a-frase"></p><div class="c" id="a-grafico"></div><details><summary>Ver los números en una tabla</summary><div class="c" id="a-tabla"></div></details></div></div>
+<div class="sec"><div class="tit"><h2>Comparación de recetas</h2><p id="a-torneo-frase"></p></div><div class="con"><div class="c" id="a-torneo"></div></div></div>
+<p class="pie"><strong>Producto experimental. No es una alerta.</strong> Siga los avisos del INAMHI, la Secretaría Nacional de Gestión de Riesgos y el ECU 911. Cómo se hacen estas pruebas está en la <a href="metodologia.html">metodología técnica</a>.</p>
+</main><div id="t" role="tooltip"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const n = (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toFixed(d).replace('.', ','), pc = v => v == null || isNaN(v) ? '—' : Math.round(100 * v) + ' %', pr = v => v > .95 ? 'más de 95 %' : v < .05 ? 'menos de 5 %' : pc(v);
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const f = s => { const [a, m, d, h = 0, i = 0] = String(s).split(/\D+/).map(Number); return new Date(a, m - 1, d, h, i); };      // las fechas vienen en hora de Ecuador y sin zona: se leen tal cual
+const hora = d => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, dia = d => `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`, corto = d => `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
+const larga = s => { const d = f(s); return `${dia(d)}, ${hora(d)}`; }, media = v => v.reduce((a, b) => a + b, 0) / v.length;
+const tabla = (cab, filas, izq = [0]) => `<table><thead><tr>${cab.map((c, i) => `<th${izq.includes(i) ? ' class="i"' : ''}>${c}</th>`).join('')}</tr></thead><tbody>${filas.map(r => `<tr>${r.map((c, i) => `<td class="${izq.includes(i) ? 'i' : 'n'}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const objetos = t => t.filas.map(r => Object.fromEntries(t.columnas.map((c, i) => [c, r[i]])));
+let D = null, prueba = [];
+
+// rango (línea), lo dicho (círculo) y lo medido (rombo)
+const rombo = (x, y, r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}z`, LEYENDA = '<div class="le"><span><svg width="18" height="12"><line x1="2" x2="16" y1="6" y2="6" stroke="var(--suave)" stroke-width="5" stroke-linecap="round"/></svg>Rango probable</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--dato)"/></svg>Esperado</span><span><svg width="14" height="14"><path d="M7 1L13 7L7 13L1 7z" fill="var(--t1)"/></svg>Medido</span><span>Milímetros en 48 horas; cada columna es un período y se marca el día en que empieza</span></div>';
+function grafico(caja, F) {                                       // F: {x: fecha, mm, p10, p90, y}
+  const W = Math.max(300, caja.clientWidth), H = 280, iz = 34, ab = 26, ar = 10, a = (W - iz - 6) / F.length, r = Math.min(5.5, Math.max(3.5, a / 4)), tope = Math.max(60, Math.ceil(Math.max(...F.flatMap(q => [q.p90, q.y, q.mm])) / 20) * 20), X = i => iz + (i + .5) * a, Y = v => ar + (1 - v / tope) * (H - ar - ab), cada = Math.ceil(54 / a), o = [];
+  for (let v = 0; v <= tope; v += tope > 160 ? 40 : 20) o.push(`<line x1="${iz}" x2="${W - 4}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linea)"/><text x="${iz - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`);
+  F.forEach((q, i) => { const x = X(i).toFixed(1), d = f(q.x); o.push(`<g tabindex="0" data-t="${esc(`Desde el ${dia(d)}, ${hora(d)}\nEsperado: ${n(q.mm)} mm (entre ${n(q.p10)} y ${n(q.p90)})\nMedido: ${n(q.y, 1)} mm`)}"><rect x="${x - a / 2}" y="${ar}" width="${a}" height="${H - ar - ab}" fill="transparent"/><line x1="${x}" x2="${x}" y1="${Y(q.p10)}" y2="${Y(q.p90)}" stroke="var(--suave)" stroke-width="${Math.min(5, a / 3)}" stroke-linecap="round"/><circle cx="${x}" cy="${Y(q.mm)}" r="${r}" fill="var(--dato)" stroke="var(--fondo)" stroke-width="1.5"/><path d="${rombo(+x, Y(q.y), r + 1)}" fill="var(--t1)" stroke="var(--fondo)" stroke-width="1.5"/></g>${i % cada ? '' : `<text x="${x}" y="${H - 6}" text-anchor="middle">${corto(d)}</text>`}`); });
+  caja.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Lluvia esperada, rango probable y lluvia medida en ${F.length} períodos de 48 horas">${o.join('')}</svg>${LEYENDA}`; sugerir(caja);
+}
+const inicio = s => { const d = f(s); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} 07:00`; };      // en la prueba con días pasados, la fecha es la del final del primer día: el período empieza el día anterior a las 7:00
+const dentro = r => r.y >= r.p10 && r.y <= r.p90, err = (F, k) => media(F.map(r => Math.abs(r[k] - r.y)));
+function emitidos() {
+  const A = objetos(D.calificados).map(r => ({...r, x: r.desde, y: r.medido})), caja = $('#a-emitidos');
+  if (!A.length) { const h = D.emitidos.map(e => e[1]).sort()[0]; caja.innerHTML = `<p>Todavía no hay boletines calificados.${h ? ` El primero termina el ${esc(larga(h))} y se califica solo cuando llegue la lluvia medida del INAMHI.` : ''}</p>`; return; }
+  const N = new Set(A.map(r => r.desde)).size, C = [...new Set(A.map(r => r.canton))].sort();
+  caja.innerHTML = `<p>${N} ${N === 1 ? 'boletín calificado' : 'boletines calificados'} en ${esc(C.join(', '))}, los cantones con estación. Error medio: <strong>${n(err(A, 'mm'), 1)} mm</strong>. Una mezcla fija de tres modelos sin corregir habría tenido ${n(err(A, 'mezcla'), 1)} mm. Lo medido cayó dentro del rango ${A.filter(dentro).length} de ${A.length} veces.${N < 20 ? ' Son pocos: todavía no alcanzan para sacar conclusiones.' : ''}</p><div class="c">${tabla(['Período desde', 'Cantón', 'Esperado', 'Rango probable', 'Medido', '¿Dentro del rango?'], [...A].sort((a, b) => a.x < b.x ? 1 : -1).slice(0, 60).map(r => [esc(larga(r.x)), esc(r.canton), n(r.mm) + ' mm', `${n(r.p10)} a ${n(r.p90)}`, `<strong>${n(r.y, 1)} mm</strong>`, dentro(r) ? '<span class="bien">✓ Sí</span>' : '<span class="avi">✕ No</span>']), [0, 1])}</div>`;
+}
+function recetas() {
+  const T = D.evaluacion.torneo; $('#a-torneo-frase').textContent = T ? `Todas las recetas se prueban con los mismos ${T.ventanas} períodos y ${T.estaciones} estaciones. «No se distingue» quiere decir que la diferencia puede ser casualidad.` : 'La comparación aparece cuando haya lluvia medida.';
+  $('#a-torneo').hidden = !T; if (T) $('#a-torneo').innerHTML = tabla(['Receta', 'Error medio', 'Diferencia con la que está en uso', 'Resultado'], T.recetas.map(r => [esc(r.receta), n(r.error, 1) + ' mm', r.veredicto === 'en uso' ? '—' : r.mejora === 0 ? 'igual' : `${n(Math.abs(r.mejora), 1)} mm ${r.mejora > 0 ? 'menos' : 'más'}`, r.veredicto === 'mejor' ? '<span class="bien">✓ Mejor</span>' : r.veredicto === 'peor' ? '<span class="mal">✕ Peor</span>' : r.veredicto === 'en uso' ? '<strong>En uso</strong>' : '<span class="nada">No se distingue</span>']));
+}
+function lista() {                                                // las estaciones, agrupadas por zona; se puede llegar con la estación en la dirección (#M0006_1)
+  const Z = {los_rios: 'Los Ríos', sur: 'Guayas, al sur de Los Ríos', resto: 'Otras estaciones de la región'}, E = D.estaciones, S = $('#est');
+  for (const z in Z) { const L = Object.entries(E).filter(([, e]) => e.zona === z).sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, 'es')); if (!L.length) continue; const g = document.createElement('optgroup'); g.label = Z[z]; L.forEach(([k, e]) => g.append(new Option(`${e.nombre} (${e.canton})`, k))); S.append(g); }
+  const hay = [...S.options].map(o => o.value), pedida = decodeURIComponent(location.hash.slice(1)); S.value = hay.includes(pedida) ? pedida : hay.includes('M0006_1') ? 'M0006_1' : hay[0] ?? '';
+}
+function estacion() {
+  const F = prueba.filter(r => r.clave === $('#est').value).map(r => ({...r, x: inicio(r.fecha)})).sort((a, b) => a.x < b.x ? -1 : 1); if (!F.length) { $('#a-frase').textContent = 'Esta prueba aparece cuando haya lluvia medida.'; $('#a-grafico').innerHTML = $('#a-tabla').innerHTML = ''; return; }
+  $('#a-frase').textContent = `Lo medido cayó dentro del rango en ${F.filter(dentro).length} de ${F.length} períodos. Error medio: ${n(err(F, 'mm'), 1)} mm; una mezcla fija de tres modelos sin corregir habría tenido ${n(err(F, 'nota'), 1)} mm.`; grafico($('#a-grafico'), F);
+  $('#a-tabla').innerHTML = tabla(['Período desde', 'Esperado', 'Rango probable', 'Prob. de 50 mm o más', 'Medido'], F.map(r => [esc(dia(f(r.x))), n(r.mm) + ' mm', `${n(r.p10)} a ${n(r.p90)}`, pr(r.prob50), `${n(r.y, 1)} mm`]));
+}
+$('#est').onchange = () => { history.replaceState(null, '', '#' + encodeURIComponent($('#est').value)); estacion(); }; let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho && D) { ancho = innerWidth; estacion(); } });
+
+// globos con el detalle
+const g = $('#t'); function globo(e, x, y) { g.textContent = e.dataset.t; g.style.opacity = 1; const r = g.getBoundingClientRect(); g.style.left = Math.max(4, Math.min(x + 14, innerWidth - r.width - 8)) + 'px'; g.style.top = (y + r.height + 24 > innerHeight ? y - r.height - 10 : y + 16) + 'px'; }
+function sugerir(c) { c.querySelectorAll('[data-t]').forEach(e => { e.onpointermove = p => globo(e, p.clientX, p.clientY); e.onpointerleave = e.onblur = () => g.style.opacity = 0; e.onfocus = () => { const r = e.getBoundingClientRect(); globo(e, r.right, r.top); }; }); }
+
+fetch('aciertos.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(j => {
+  D = j; prueba = objetos(j.prueba); const e = j.evaluacion; $('#al-dia').textContent = e.hasta ? `Lluvia medida hasta el ${dia(f(e.hasta))}: ${e.ventanas} períodos de 48 horas desde el ${dia(f(inicio(e.desde)))}.` : '';
+  emitidos(); recetas(); lista(); estacion();
+}).catch(() => { $('#a-emitidos').innerHTML = '<p>No se pudieron cargar los datos. Vuelva a cargar la página.</p>'; });
+</script></body></html>
