@@ -1,5 +1,7 @@
 // Tendencia a 15 días: caudales de GEOGLOWS convertidos en superficie con agua.
-B.alVer(B.$('pronostico'), async () => {
+// B.prono() da {anc, emision, dias} o null si no hay un pronóstico vigente; el mapa principal usa el mismo cálculo.
+{ let hecho; B.prono = () => hecho ??= calcula(); B.alVer(B.$('pronostico'), B.prono); }
+async function calcula() {
   const {$, el, sv, json, n0, fecha} = B;
   // Tramo del río Babahoyo aguas abajo de la ciudad (6.357 km² de cuenca). El buscador por coordenada
   // de GEOGLOWS devuelve un estero vecino, por eso el tramo va fijo.
@@ -39,8 +41,8 @@ B.alVer(B.$('pronostico'), async () => {
 
     const hoy = new Date().toISOString().slice(0, 10), viejo = S.copia && document.documentElement.dataset.vista !== 'previa' && dia(hoy) - dia(S.emision) > 3;
     const enlace = el('a', {href: 'https://inamhi.geoglows.org/apps', target: '_blank', rel: 'noopener'}, 'visor GEOGLOWS del INAMHI');
-    if (viejo) { texto.replaceChildren(el('p', {}, 'GEOGLOWS no responde en este momento. Vuelve a cargar la página más tarde o consulta el ', enlace, '.')); caja.hidden = true; return; }
-    if (dia(S.emision) - dia(anc.f) > CAD) { texto.replaceChildren(el('p', {}, `El último dato de radar de esta página es del ${fecha(anc.f)}. Hay que actualizarlo para volver a calcular la tendencia. Mientras tanto, consulta el `, enlace, '.')); caja.hidden = true; return; }
+    if (viejo) { texto.replaceChildren(el('p', {}, 'GEOGLOWS no responde en este momento. Vuelve a cargar la página más tarde o consulta el ', enlace, '.')); caja.hidden = true; return null; }
+    if (dia(S.emision) - dia(anc.f) > CAD) { texto.replaceChildren(el('p', {}, `El último dato de radar de esta página es del ${fecha(anc.f)}. Hay que actualizarlo para volver a calcular la tendencia. Mientras tanto, consulta el `, enlace, '.')); caja.hidden = true; return null; }
 
     // Caudal suavizado: el agua acumulada en la llanura responde a semanas de caudal, no a un día.
     const M = S.medias; let e = M.slice(0, 15).reduce((a, m) => a + m[1], 0) / Math.min(15, M.length), e0 = null;
@@ -59,6 +61,7 @@ B.alVer(B.$('pronostico'), async () => {
     const fila = o => [el('dt', {}, `Hacia el ${fecha(o.d, false)}`), el('dd', {}, `≈ ${r5(o.km)} km²`, el('small', {}, ` (${r5(o.lo)} a ${r5(o.hi)})`))];
     texto.replaceChildren(el('p', {class: 'dia'}, frase),
       el('dl', {class: 'pares'}, el('dt', {}, `Radar, ${fecha(anc.f, false)}`), el('dd', {}, n0(anc.km) + ' km²'), [4, 9, sal.length - 1].map(k => sal[k] && fila(sal[k])), el('dt', {}, 'Lo típico en esa fecha, 2014 a 2025'), el('dd', {}, n0(normal(fin.d).med) + ' km²')),
+      el('div', {}, el('button', {type: 'button', class: 'boton', on: {click: () => B.ir.pronostico()}}, 'Ver en el mapa dónde estaría')),
       el('p', {class: 'nota'}, el('strong', {}, 'Experimental: no es un aviso. '), S.copia ? `Copia del pronóstico del ${fecha(S.emision)}. ` : `Pronóstico del ${fecha(S.emision)}; se actualiza solo cada día. `, 'Entre paréntesis, el rango donde cayó el valor real en 8 de cada 10 pruebas.'));
 
     function dibuja() {
@@ -82,5 +85,6 @@ B.alVer(B.$('pronostico'), async () => {
       caja.replaceChildren(s);
     }
     new ResizeObserver(dibuja).observe(caja); dibuja();
-  } catch (e) { B.falla(texto, e); }
-});
+    return {anc, emision: S.emision, dias: [4, 9, sal.length - 1].map(k => sal[k]).filter(Boolean)};
+  } catch (e) { B.falla(texto, e); return null; }
+}

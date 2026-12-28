@@ -65,7 +65,7 @@ const B = (() => {
     const caja = m.getContainer();
     m.on('click', () => m.scrollWheelZoom.enable());
     caja.addEventListener('mouseleave', () => m.scrollWheelZoom.disable());
-    for (const [n, z, ev] of [['fondo', 210], ['osm', 220], ['agua', 320], ['velo', 330], ['lin', 410], ['uni', 420, 1], ['edi', 430], ['lim', 440], ['rot', 640]]) {
+    for (const [n, z, ev] of [['fondo', 210], ['osm', 220], ['sec', 315], ['agua', 320], ['velo', 330], ['lin', 410], ['cas', 415], ['uni', 420, 1], ['edi', 430], ['lim', 440], ['rot', 640]]) {
       const p = m.createPane(n); p.style.zIndex = z; if (!ev) p.style.pointerEvents = 'none';
     }
     new ResizeObserver(() => m.invalidateSize({pan: false})).observe(caja);
@@ -107,7 +107,7 @@ const B = (() => {
       g.clearLayers(); const z = m.getZoom(), b = m.getBounds().pad(.02), cajas = [];
       for (const r of lista) {
         if (z < r.z || (r.zz && z > r.zz) || !b.contains(r.p) || !activos(r)) continue;
-        const q = m.latLngToContainerPoint(r.p); let w = r.t.length * (r.c === 'par' ? 7.6 : r.c === 'calle' ? 5.8 : 6.4) / 2 + 5, h = 10; if (!r.c) q.y += 14;
+        const q = m.latLngToContainerPoint(r.p); let w = r.t.length * (r.c === 'par' ? 7.6 : r.c === 'calle' ? 5.8 : r.c === 'sec' ? 7.4 : 6.4) / 2 + 5, h = 10; if (!r.c) q.y += 14;
         if (r.ang != null) { const a = r.ang * Math.PI / 180, W = w; w = Math.abs(Math.cos(a)) * W + 8; h = Math.abs(Math.sin(a)) * W + 8; }
         if (cajas.some(k => Math.abs(k[0] - q.x) < k[2] + w && Math.abs(k[1] - q.y) < k[3] + h)) continue;
         cajas.push([q.x, q.y, w, h]);

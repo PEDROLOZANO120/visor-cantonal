@@ -9,10 +9,10 @@ Mapas de riesgo de dos cantones de Los Ríos, Ecuador, en un solo sitio.
 
 ## Qué hay en Babahoyo
 
-- Agua vista por radar en 118 fechas de 2026, comparada con 2014–2025.
-- Simulador de superficie inundada y tendencia a 15 días con GEOGLOWS (experimental).
+- Agua vista por radar en 117 fechas de 2026, comparada con 2014–2025.
+- Pronóstico a 15 días con GEOGLOWS, con mapa de agua muy probable y posible (experimental), y simulador de superficie inundada.
 - Tres amenazas: inundación, socavamiento y deslizamiento.
-- Censo 2022 por manzana y por recinto, con edificios y lugares.
+- Censo 2022 por manzana, sector disperso y recinto: 186 polígonos rurales con sus 586 recintos y 16.773 edificaciones.
 - 40 reportes de inundación con fecha, fuente y calidad de la ubicación.
 - Capas para QGIS y tablas en `babahoyo/descargas/`.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Babahoyo, visor de riesgo</title>
-<meta name="description" content="Mapa de riesgo del cantón Babahoyo, Los Ríos: agua vista por radar fecha por fecha, simulador de inundación, tres amenazas, censo por manzana y recinto, y sectores reportados.">
+<meta name="description" content="Mapa de riesgo del cantón Babahoyo, Los Ríos: agua vista por radar fecha por fecha, pronóstico a 15 días, simulador de inundación, tres amenazas, censo por manzana, sector disperso y recinto, y lugares reportados.">
 <meta name="theme-color" content="#123e34">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123e34'/%3E%3Cpath d='M16 5c5 7 8 10.500 8 14.500a8 8 0 0 1-16 0C8 15.500 11 12 16 5z' fill='%238fc1dc'/%3E%3C/svg%3E">
 <link rel="preload" href="letra/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,7 +31,7 @@
 </header>
 <nav class="cantones" aria-label="Cantón">
   <div class="fichas"><a id="ir-quevedo" href="../">Quevedo</a><a href="./" aria-current="page">Babahoyo</a></div>
-  <div class="secciones" id="secciones"><a href="#agua">Agua</a><a href="#pronostico">Pronóstico</a><a href="#anos">Doce años</a><a href="#amenazas">Amenazas</a><a href="#gente">Manzanas y recintos</a><a href="#reportes">Reportes</a><a href="#parroquias">Parroquias</a><a href="#metodo">Método</a><a href="#descargas" class="no-previa">Descargas</a></div>
+  <div class="secciones" id="secciones"><a href="#agua">Agua</a><a href="#pronostico">Pronóstico</a><a href="#anos">Doce años</a><a href="#amenazas">Amenazas</a><a href="#gente">Población</a><a href="#reportes">Reportes</a><a href="#parroquias">Parroquias</a><a href="#metodo">Método</a><a href="#descargas" class="no-previa">Descargas</a></div>
 </nav>
 
 <main>
@@ -39,9 +39,10 @@
   <div class="panel">
     <h1 id="t-agua">El 27 de noviembre, el agua cubría casi una cuarta parte de Babahoyo</h1>
     <p class="entrada">Un radar en órbita ve el agua aunque haya nubes. Entre octubre y diciembre de los doce años anteriores nunca vio más de 36&nbsp;km² con agua. Este año vio 255.</p>
-    <div class="modos" role="group" aria-label="Qué mostrar en el mapa">
-      <button type="button" data-modo="fecha" aria-pressed="true">Por fecha</button>
-      <button type="button" data-modo="anos" aria-pressed="false">Años con agua</button>
+    <div class="modos cuatro" role="group" aria-label="Qué mostrar en el mapa">
+      <button type="button" data-modo="fecha" aria-pressed="true">Fechas</button>
+      <button type="button" data-modo="pro" aria-pressed="false">Pronóstico</button>
+      <button type="button" data-modo="anos" aria-pressed="false">Años</button>
       <button type="button" data-modo="sim" aria-pressed="false">Simulador</button>
     </div>
     <div id="lectura" class="lectura" aria-live="polite"></div>
@@ -61,6 +62,7 @@
   <div><div id="pro-grafico" class="grafico"></div>
   <details class="confiar"><summary>Cuánto confiar en esto</summary>
     <p>Es experimental y no es un aviso. Se probó con 33 pronósticos de octubre a diciembre de 2026. Entre 10 y 15 días se equivocó 24&nbsp;km² en promedio; suponer que todo sigue igual falla 32. Entre 5 y 9 días la ventaja es menor: 24 contra 28. Acertó si el agua subía o bajaba 7 de cada 10 veces.</p>
+    <p>El mapa de los próximos días parte de la última pasada del radar. Suma o quita los puntos que se inundan primero o al final, según doce años de datos. En esas mismas pruebas hubo agua en 86 de cada 100 puntos marcados como muy probables, en 47 de cada 100 posibles y en 3 de cada 100 del resto. El número de personas suele fallar en una quinta parte.</p>
     <p>No se muestra el caudal en m³/s porque en esta cuenca sale demasiado alto. En el río Zapotal, en Lechugal, las sequías de 2002, 2006 y 2013 terminaron en 18 a 22 m³/s; en el modelo, el mes más seco de esos años no baja de 229. Tampoco acierta el día del pico: el río lo tuvo el 26 de noviembre y la simulación lo puso el 11.</p>
     <p>El INAMHI tiene su propio <a href="https://inamhi.geoglows.org/apps" target="_blank" rel="noopener">visor GEOGLOWS para Ecuador</a>.</p></details></div>
 </section>
@@ -104,24 +106,26 @@
 </section>
 
 <section id="gente" class="gente" aria-labelledby="t-gente">
-  <div class="cabeza"><h2 id="t-gente">Quién vive ahí: manzanas de la ciudad y recintos del campo</h2>
-  <p>Censo 2022 de 1.977 manzanas y 576 recintos: el 99,9&nbsp;% de la población. Toca uno para ver su ficha. Acércate para ver los edificios.</p></div>
+  <div class="cabeza"><h2 id="t-gente">Quién vive ahí: manzanas de la ciudad, sectores y recintos del campo</h2>
+  <p>Censo 2022, con el 99,9&nbsp;% de la población. En la ciudad, cada polígono es una manzana. En el campo es un sector disperso del INEC, los círculos son sus recintos y los puntos pequeños, sus edificaciones. Toca un sector o un recinto para ver cuánta gente tiene y dónde vive.</p></div>
   <div class="herramientas">
     <div class="busca"><label for="buscar">Buscar</label><input id="buscar" type="search" autocomplete="off" placeholder="Recinto, calle, escuela…" role="combobox" aria-expanded="false" aria-controls="hallazgos"><ul id="hallazgos" role="listbox" hidden></ul></div>
     <label>Variable del censo <select id="variable"></select></label>
     <div class="modos chico" role="group" aria-label="Unidad"><button type="button" data-uni="pct" aria-pressed="true">Porcentaje</button><button type="button" data-uni="num" aria-pressed="false">Cantidad</button></div>
-    <label>Agua <select id="g-agua"><option value="2026-11-27">27 nov 2026</option><option value="2026-03-13">13 mar 2026</option><option value="2026-12-27">27 dic 2026</option><option value="anos">Años con agua</option><option value="">Sin agua</option></select></label>
+    <label>Agua <select id="g-agua"><option value="2026-11-27">27 nov 2026</option><option value="2026-03-13">13 mar 2026</option><option value="2026-12-27">27 dic 2026</option><option value="est">Estimado a 15 días</option><option value="anos">Años con agua</option><option value="">Sin agua</option></select></label>
     <label>Lugares <select id="g-lug"><option value="">Ninguno</option><option value="edu">Centros educativos</option><option value="sal">Centros de salud</option><option value="pub">Edificios públicos</option><option value="tem">Templos</option><option value="dep">Canchas</option><option value="par">Parques</option><option value="cem">Cementerios</option><option value="gas">Gasolineras</option><option value="ref">Otras referencias</option></select></label>
     <details class="mas"><summary>Más capas</summary><div>
-      <label class="tic"><input type="checkbox" id="g-edi" checked> Edificios al acercarse</label>
-      <label class="tic"><input type="checkbox" id="g-rep" checked> Sectores reportados</label>
+      <label class="tic"><input type="checkbox" id="g-sec" checked> Sectores dispersos</label>
+      <label class="tic"><input type="checkbox" id="g-cas" checked> Edificaciones del campo</label>
+      <label class="tic"><input type="checkbox" id="g-edi" checked> Edificios de la ciudad, al acercarse</label>
+      <label class="tic"><input type="checkbox" id="g-rep" checked> Lugares reportados</label>
       <label class="tic"><input type="checkbox" id="g-par" checked> Parroquias</label>
       <label class="tic"><input type="checkbox" id="g-zon"> Zonas censales</label>
       <label class="tic no-previa"><input type="checkbox" id="g-osm"> Calles OSM</label></div></details>
     <button type="button" id="varias" class="boton" aria-pressed="false">Seleccionar varias</button>
   </div>
   <div class="taller">
-    <div class="lienzo"><div id="mapa-gente" class="mapa" role="application" aria-label="Mapa de manzanas y recintos"></div>
+    <div class="lienzo"><div id="mapa-gente" class="mapa" role="application" aria-label="Mapa de manzanas, sectores dispersos y recintos"></div>
       <div class="flotante enc"><button type="button" id="g-canton">Cantón</button><button type="button" id="g-ciudad">Ciudad</button></div>
       <div id="ley-gente" class="leyenda sobre"></div></div>
     <aside id="ficha" class="ficha" aria-live="polite"></aside>
@@ -148,14 +152,16 @@
 <section id="metodo" class="bloque metodo">
   <div class="cabeza"><h2>Cómo se hizo y hasta dónde sirve</h2></div>
   <div class="columnas">
-    <div><h3>El agua</h3><p>Se procesaron 613 pasadas del radar Sentinel-1 entre octubre de 2014 y diciembre de 2026. Un punto de 30 m cuenta como agua si su señal es muy baja (menos de −12,5 dB) y cayó al menos 3 dB frente a la época seca. Los ríos permanentes no se cuentan.</p>
+    <div><h3>El agua</h3><p>Se usaron 612 pasadas del radar Sentinel-1 entre octubre de 2014 y diciembre de 2026. Se descartó la del 31 de mayo de 2026 porque la imagen llegó corrida más de un kilómetro. Un punto de 30 m cuenta como agua si su señal es muy baja (menos de −12,5 dB) y cayó al menos 3 dB frente a la época seca. Los ríos permanentes no se cuentan.</p>
       <p>Comparado con una imagen óptica del 16 de noviembre de 2026, el mapa acierta en 90 de cada 100 puntos. De lo que marca como agua, 91&nbsp;% lo es. Se le escapa cerca de una cuarta parte del agua real.</p></div>
     <div><h3>Lo que el radar no ve</h3><p>No ve agua bajo los árboles ni entre las casas, así que en la ciudad muestra menos de lo que hubo. Los arrozales con riego también salen como agua: entre 7 y 30&nbsp;km² en época seca.</p>
       <p>El Salto es el ejemplo: el 27 de noviembre el radar no marcó nada ahí, y la SNGR reportó 100 viviendas afectadas.</p>
       <p>Varios medios publicaron que el 80&nbsp;% del cantón estaba bajo el agua en noviembre. El radar midió 24&nbsp;%, y cerca de 28&nbsp;% si se corrige lo que se le escapa.</p></div>
     <div><h3>El simulador</h3><p>Ordena cada punto según con cuánta agua en el cantón se empieza a inundar. Se probó sin usar los datos de 2026: el 27 de noviembre acertó en 77 de cada 100 puntos marcados y encontró 79 de cada 100 inundados. No es un pronóstico ni un modelo hidráulico.</p>
+      <p>Las personas cerca del agua salen de lo que midió el radar en 2026 para cada superficie. El error típico es de 15&nbsp;%.</p>
       <p>Los periodos de 2, 5 y 10 años salen de solo doce años de datos. Tómalos como orden de magnitud.</p></div>
-    <div><h3>La gente y los edificios</h3><p>Cada edificio del marco censal (INEC, 2026) se comparó con el agua más cercana. Se usa 60 m, dos puntos del radar, porque junto a las casas la señal se pierde. Donde hay menos de 3 hogares solo se publican los totales.</p></div>
+    <div><h3>La gente y los edificios</h3><p>Cada edificio del marco censal (INEC, 2026) se comparó con el agua más cercana. Se usa 60 m, dos puntos del radar, porque junto a las casas la señal se pierde. Donde hay menos de 3 hogares solo se publican los totales.</p>
+      <p>En el campo, el INEC no da el censo por manzana sino por recinto. Un sector disperso reúne de 1 a 10 recintos y suma su gente: son 186 sectores con 47.230 personas. El marco censal dice a qué recinto pertenece cada edificación, y por eso el mapa puede mostrar dónde está la gente de cada uno.</p></div>
     <div><h3>Los reportes</h3><p>Cada lugar lleva una calidad de ubicación. A: coincide con un recinto oficial del INEC. B: ubicado por calle o referencia. C: el nombre se repite o no es idéntico, y puede estar en otro sitio.</p></div>
     <div><h3>Relieve</h3><p>Las alturas son de Copernicus (30 m) y pueden fallar por varios metros, tanto como el desnivel de la llanura. Por eso las zonas bajas se definen con el agua observada y no con el relieve.</p></div>
   </div>
