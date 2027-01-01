@@ -18,7 +18,7 @@
   // Las fechas vienen en hora de Ecuador, sin zona: para mostrarlas se leen tal cual; para saber si ya pasaron, se llevan a hora universal (UTC−5).
   const partes = s => s.split(/\D+/).map(Number), f = s => { const [a, m, d, h = 0, i = 0] = partes(s); return new Date(a, m - 1, d, h, i); }, abs = s => { const [a, m, d, h = 0, i = 0] = partes(s); return Date.UTC(a, m - 1, d, h + 5, i); };
   const hora = d => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, dia = d => `${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}`, cuando = s => { const d = f(s); return `${dia(d)}, ${hora(d)}`; };
-  const nf = new Intl.NumberFormat('es-EC', {maximumFractionDigits: 0}), mm = v => nf.format(Math.round(v)) + ' mm', pr = v => v > .95 ? 'más de 95 %' : v < .05 ? 'menos de 5 %' : Math.round(100 * v) + ' %';
+  const nf = new Intl.NumberFormat('es-EC', {maximumFractionDigits: 0}), mm = v => nf.format(Math.round(v)) + ' mm', entre = (a, b) => { const x = nf.format(Math.round(a)), y = nf.format(Math.round(b)); return y === '0' ? 'menos de 1 mm' : x === y ? `cerca de ${y} mm` : `entre ${x} y ${y} mm`; }, pr = v => v > .95 ? 'más de 95 %' : v < .05 ? 'menos de 5 %' : Math.round(100 * v) + ' %';
   const titular = v => v >= 40 ? `Se espera mucha lluvia en ${canton}: unos ${mm(v)} en 48 horas` : v >= 20 ? `Se espera lluvia fuerte en ${canton}: unos ${mm(v)} en 48 horas` : v >= 5 ? `Se espera lluvia moderada en ${canton}: unos ${mm(v)} en 48 horas` : v >= 1 ? `Se espera poca lluvia en ${canton}: unos ${mm(v)} en 48 horas` : `Casi no se espera lluvia en ${canton} en las próximas 48 horas`;
 
   function tramos(J, c) {                                         // ocho tramos de 6 horas: el valor, la barra, la hora y el día
@@ -42,7 +42,8 @@
       const izq = el('div', {class: 'll-texto'}, el('h2', {id: 't-lluvia'}, titular(c.mm)),
         el('p', {class: 'll-entrada'}, `Del ${cuando(J.desde)}, al ${cuando(J.hasta)}. Es el pronóstico del boletín de lluvia de Los Ríos: promedia cuatro modelos mundiales y los corrige con lluvia medida.`),
         el('div', {class: 'll-cifra'}, el('b', {}, mm(c.mm)), el('span', {}, `en 48 horas: ${mm(c.mm1)} el primer día y ${mm(c.mm2)} el segundo`)),
-        el('p', {}, `8 de cada 10 veces, un pluviómetro del cantón mediría entre ${nf.format(Math.round(c.p10))} y ${mm(c.p90)}.`),
+        c.c25 == null ? null : el('p', {}, el('strong', {style: 'font-weight:600'}, `Lo más probable: ${entre(c.c25, c.c75)}.`), ` La mitad de las veces cae ahí y la otra mitad no; 8 de cada 10 veces, ${entre(c.c10, c.c90)}. Es el promedio del cantón.`),      // los boletines anteriores al 1/1/2027 no lo traen
+        el('p', {}, `${c.c25 == null ? '' : 'En un solo punto varía más: '}8 de cada 10 veces, un pluviómetro del cantón mediría ${entre(c.p10, c.p90)}.`),
         el('ul', {class: 'll-prob', 'aria-label': 'Probabilidades'}, fila('Probabilidad de 20 mm o más', c.prob20), fila('Probabilidad de 50 mm o más', c.prob50)), aviso);
       const der = el('div', {class: 'll-lado'}, c.tramos?.length === 8 && J.tramos?.length === 8 ? tramos(J, c) : null,
         el('p', {class: 'll-nota'}, el('strong', {}, 'Experimental: no es un aviso.'), ` Emitido el ${dia(f(J.emitido))} a las ${hora(f(J.emitido))}; se actualiza solo cada mañana. La lluvia prevista no dice cuánta superficie se va a inundar: eso depende también del agua que ya traen los ríos.`), enlaces);
